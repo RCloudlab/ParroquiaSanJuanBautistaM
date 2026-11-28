@@ -2,15 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ChevronDown, Mail } from 'lucide-react';
 import { REQUISITOS } from '../data/requisitos';
-import { PapelPicadoMenu } from './AdornosTemporada';
-import { esTemporadaSantos } from '../lib/temporada';
 import './Navbar.css';
 
 interface NavChild {
   label: string;
   route: string;
-  /** Muestra la etiqueta dorada "Nuevo" (eventos especiales). */
-  nuevo?: boolean;
 }
 
 interface NavLink {
@@ -42,14 +38,7 @@ const NAV_LINKS: NavLink[] = [
     route: '/sacramentos',
     children: REQUISITOS.map(r => ({ label: r.titulo, route: `/sacramentos/${r.id}` })),
   },
-  {
-    label: 'Eventos',
-    route: '/eventos',
-    children: [
-      { label: 'Calendario de eventos', route: '/eventos' },
-      { label: 'Todos los Santos', route: '/eventos/todos-los-santos', nuevo: true },
-    ],
-  },
+  { label: 'Eventos', route: '/eventos' },
 ];
 
 export default function Navbar() {
@@ -60,14 +49,6 @@ export default function Navbar() {
   const lastScrollY = useRef(0);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const temporada = esTemporadaSantos();
-
-  // En temporada de Todos los Santos, <html> lleva la clase que activa los
-  // adornos del sitio (franja del menú, flores en los divisores, espacio
-  // para el papel picado; ver AdornosTemporada.css).
-  useEffect(() => {
-    document.documentElement.classList.toggle('temporada-santos', temporada);
-  }, [temporada]);
 
   // Cierra el drawer móvil al cambiar de ruta
   useEffect(() => {
@@ -128,11 +109,6 @@ export default function Navbar() {
         hidden  ? 'navbar--hidden'  : '',
       ].filter(Boolean).join(' ')}
     >
-      {/* Temporada de Todos los Santos: papel picado colgando bajo el menú
-          (la página del evento ya trae el suyo en el hero; con el menú del
-          teléfono abierto se quita para no encimarse). */}
-      {temporada && !open && pathname !== '/eventos/todos-los-santos' && <PapelPicadoMenu />}
-
       <div className="navbar__inner">
         {/* Logo — Link limpio, sin setTimeout */}
         <Link
@@ -182,7 +158,6 @@ export default function Navbar() {
                         role="menuitem"
                       >
                         {child.label}
-                        {child.nuevo && <span className="navbar__nuevo">Nuevo</span>}
                       </Link>
                     ))}
                   </div>
@@ -271,7 +246,6 @@ export default function Navbar() {
                       to={child.route}
                     >
                       {child.label}
-                      {child.nuevo && <span className="navbar__nuevo">Nuevo</span>}
                     </Link>
                   ))}
                 </div>
