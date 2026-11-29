@@ -6,11 +6,19 @@ import { listarEventosPublicados } from '../admin/eventos/eventosApi';
 import EventoCard from '../components/EventoCard';
 import EventoModal from '../components/EventoModal';
 import EventosCarrusel from './EventosCarrusel';
+import NavidadPromo from '../components/NavidadPromo';
+import { Corona } from '../components/CoronaAdviento';
+import { temporadaActual } from '../lib/temporada';
 import './Eventos.css';
 
-export default function Eventos() {
+// comoPagina: en /eventos el título es el encabezado principal (h1); en
+// el inicio, donde ya hay un h1, queda como h2.
+export default function Eventos({ comoPagina = false }: { comoPagina?: boolean }) {
+  const Titulo = comoPagina ? 'h1' : 'h2';
   const [eventos, setEventos] = useState<EventoRow[] | null>(null);
   const [abierto, setAbierto] = useState<EventoRow | null>(null);
+  const temporada = temporadaActual();
+  const velasAdviento = temporada?.tipo === 'adviento' ? temporada.velas : temporada?.tipo === 'navidad' ? 4 : 0;
 
   useEffect(() => {
     let vivo = true;
@@ -47,12 +55,19 @@ export default function Eventos() {
       <div className="eventos__banner">
         <div className="eventos__banner-overlay" />
         <div className="eventos__banner-text">
-          <h2 className="eventos__banner-title">Eventos y Actividades</h2>
+          <Titulo className="eventos__banner-title">Eventos y Actividades</Titulo>
           <p className="eventos__banner-sub">Próximas celebraciones de nuestra comunidad parroquial</p>
         </div>
       </div>
 
       <div className="section-container" style={{ paddingTop: '3rem' }}>
+        <Link className="eventos__adviento" to="/eventos/adviento">
+          <span className="eventos__adviento-corona" aria-hidden="true"><Corona velas={velasAdviento} fps={30} /></span>
+          <span className="eventos__adviento-texto"><small>Camino a la Navidad</small><strong>Enciende la corona de Adviento</strong><span>Conoce su significado y mira crecer la luz cada domingo.</span></span>
+          <ArrowRight size={24} aria-hidden="true" />
+        </Link>
+        <NavidadPromo />
+
         {eventos === null ? (
           <div className="eventos__cargando">
             <Loader2 size={22} className="eventos__spin" />

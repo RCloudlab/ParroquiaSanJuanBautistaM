@@ -1,0 +1,91 @@
+// Prerenderizado: después de `vite build`, guarda cada página pública como
+// HTML real (título, descripción, canonical y contenido propios).
+//
+// Por qué: el sitio es una SPA. Sin esto, todas las direcciones devuelven
+// el mismo HTML vacío y el contenido solo aparece al ejecutar JavaScript;
+// Google tarda mucho en indexarlas ("Descubierta: actualmente sin indexar")
+// y los asistentes de IA, que no ejecutan JavaScript, no ven nada.
+//
+// Genera en dist/:
+//   - <ruta>/index.html   una por página (RUTAS en src/entry-server.tsx)
+//   - 404.html            Vercel la sirve con estado 404 en rutas inexistentes
+//   - app.html            cascarón vacío para /admin (no se indexa)
+//   - sitemap.xml         con las mismas rutas y la fecha del build
+//
+// Uso: lo ejecuta `npm run build` (ver package.json).
+
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(RAIZ, 'dist');
+const SITIO = 'https://sanjuanmaravatio.org';
+
+const { render, RUTAS, RUTA_404 } = await import(
+  pathToFileURL(path.join(RAIZ, 'dist-ssr', 'entry-server.js')).href
+);
+
+const plantilla = await readFile(path.join(DIST, 'index.html'), 'utf8');
+const BLOQUE_SEO = /<!--seo:inicio-->[\s\S]*?<!--seo:fin-->/;
+if (!BLOQUE_SEO.test(plantilla) || !plantilla.includes('<div id="root"></div>')) {
+  throw new Error('index.html ya no tiene el bloque <!--seo:inicio-->…<!--seo:fin--> o el <div id="root">');
+}
+
+// React coloca al inicio del resultado las etiquetas de <head> que declara
+// cada página (<title>, <meta>, <link>): se separan del contenido.
+function separar(html) {
+  const cabecera = [];
+  let resto = html;
+  for (;;) {
+    const m = resto.match(/^(<title>[\s\S]*?<\/title>|<meta [^>]*>|<link [^>]*>)/);
+    if (!m) break;
+    // data-prerender: main.tsx las quita al arrancar, porque React vuelve a
+    // crear las suyas y quedarían duplicadas.
+    cabecera.push(m[1].replace(/^<(title|meta|link)/, '<$1 data-prerender'));
+    resto = resto.slice(m[1].length);
+  }
+  return { cabecera: cabecera.join('\n    '), cuerpo: resto };
+}
+
+async function pagina(ruta) {
+  const { cabecera, cuerpo } = separar(await render(ruta));
+  if (!cabecera.includes('<title')) throw new Error(`La ruta ${ruta} no declara <title> (falta <Seo />)`);
+  return plantilla
+    .replace(BLOQUE_SEO, cabecera)
+    .replace('<div id="root"></div>', `<div id="root">${cuerpo}</div>`);
+}
+
+// El build falla si una página no tiene su rewrite en vercel.json: sin él,
+// Vercel respondería 404 en esa dirección.
+const vercel = JSON.parse(await readFile(path.join(RAIZ, 'vercel.json'), 'utf8'));
+const conRewrite = new Set(vercel.rewrites.map(r => r.source));
+const sinRewrite = RUTAS.map(r => r.ruta).filter(r => r !== '/' && !conRewrite.has(r));
+if (sinRewrite.length) {
+  throw new Error(`Faltan rewrites en vercel.json para: ${sinRewrite.join(', ')}`);
+}
+
+// Cascarón para /admin, guardado ANTES de sobrescribir index.html.
+await writeFile(
+  path.join(DIST, 'app.html'),
+  plantilla.replace('<!--seo:inicio-->', '<meta name="robots" content="noindex" />\n    <!--seo:inicio-->'),
+);
+
+for (const { ruta } of RUTAS) {
+  const destino = ruta === '/' ? path.join(DIST, 'index.html') : path.join(DIST, ruta, 'index.html');
+  await mkdir(path.dirname(destino), { recursive: true });
+  await writeFile(destino, await pagina(ruta));
+  console.log(`✔ ${ruta}`);
+}
+
+await writeFile(path.join(DIST, '404.html'), await pagina(RUTA_404));
+console.log('✔ 404.html');
+
+const hoy = new Date().toISOString().slice(0, 10);
+const urls = RUTAS.map(({ ruta, prioridad }) =>
+  `  <url><loc>${SITIO}${ruta}</loc><lastmod>${hoy}</lastmod>${prioridad ? `<priority>${prioridad.toFixed(1)}</priority>` : ''}</url>`);
+await writeFile(
+  path.join(DIST, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+);
+console.log(`✔ sitemap.xml (${RUTAS.length} páginas)`);

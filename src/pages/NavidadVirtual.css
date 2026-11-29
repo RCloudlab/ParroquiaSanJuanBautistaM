@@ -1,0 +1,185 @@
+.navidad-virtual {
+  min-height: 100vh;
+  padding: 8.5rem 1.25rem 5rem;
+  background: radial-gradient(circle at 50% 8%, #233d68, #0a1025 65%);
+  color: #f9f4e9;
+}
+
+.navidad-virtual__envoltura {
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.navidad-virtual__intro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+  color: #f3ce77;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.navidad-virtual__volver {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+  color: #f9f4e9;
+  font-size: 0.95rem;
+}
+
+.navidad-virtual__tarjeta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(243, 206, 119, 0.45);
+  border-radius: 20px;
+  background: var(--virtual-fondo);
+  box-shadow: 0 25px 75px rgba(0, 0, 0, 0.42);
+  animation: virtual-entrada 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.navidad-virtual__escena {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 6 / 5;
+}
+
+.navidad-virtual__tarjeta--superior .navidad-virtual__escena { order: 2; }
+.navidad-virtual__tarjeta--superior .navidad-virtual__mensaje { order: 1; }
+.navidad-virtual__tarjeta--superior .navidad-virtual__escena img { object-position: bottom center; }
+
+.navidad-virtual__escena img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: virtual-escena 12s ease-in-out both;
+}
+
+.navidad-virtual__brillos span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff9d9;
+  box-shadow: 0 0 12px 3px rgba(255, 235, 164, 0.55);
+  animation: virtual-brillo 4s ease-in-out infinite;
+}
+
+.navidad-virtual__mensaje {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem clamp(1.3rem, 5vw, 3rem) 2rem;
+  color: var(--virtual-texto);
+  animation: virtual-mensaje 0.8s 0.25s both;
+}
+
+.navidad-virtual__etiqueta {
+  color: var(--virtual-acento);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.navidad-virtual__mensaje h1 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.8rem, 9vw, 4.5rem);
+  font-style: italic;
+  line-height: 1.05;
+}
+
+.navidad-virtual__firma {
+  color: var(--virtual-acento);
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  overflow-wrap: anywhere;
+}
+
+.navidad-virtual__oracion {
+  max-width: 34rem;
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.navidad-virtual__mensaje cite {
+  color: var(--virtual-acento);
+  font-size: 0.95rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.navidad-virtual__parroquia {
+  margin-top: 1.2rem;
+  color: var(--virtual-suave);
+  font-size: 0.78rem;
+}
+
+.navidad-virtual__repetir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid rgba(243, 206, 119, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #f9f4e9;
+  cursor: pointer;
+}
+
+.navidad-virtual__invitacion {
+  margin: 2rem 0 1rem;
+  font-size: 1.05rem;
+}
+
+.navidad-virtual__cta {
+  display: inline-flex;
+  justify-content: center;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: #f3ce77;
+  color: #261e10;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.navidad-virtual__cta:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(243, 206, 119, 0.25); }
+.navidad-virtual__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@keyframes virtual-entrada {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes virtual-brillo {
+  0%, 100% { opacity: 0.22; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1.25); }
+}
+
+@keyframes virtual-escena {
+  from { transform: scale(1.04); }
+  to { transform: scale(1); }
+}
+
+@keyframes virtual-mensaje {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navidad-virtual *, .navidad-virtual *::before, .navidad-virtual *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

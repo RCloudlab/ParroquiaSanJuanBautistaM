@@ -1,0 +1,142 @@
+/* Espera de la tarjeta navideña: la misma acuarela de la guía de Adviento. */
+.nav-proxima {
+  position: relative;
+  min-height: 100svh;
+  padding: 9rem 1.5rem 5rem;
+  color: #f8f0e4;
+  background: radial-gradient(ellipse at 24% 25%, #68436a 0%, #342044 42%, #1b1830 100%);
+}
+.nav-proxima__volver {
+  position: absolute;
+  top: 116px;
+  left: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem 1rem;
+  border: 1px solid #e8c97a66;
+  border-radius: 999px;
+  background: #1a0d2c99;
+  color: inherit;
+  font-size: .85rem;
+  text-decoration: none;
+}
+.nav-proxima__contenido {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.nav-proxima__ilustracion {
+  overflow: hidden;
+  border: 8px solid #e9d8b9;
+  border-radius: 24px;
+  background: #f7ecd8;
+  box-shadow: 0 28px 70px #120c2380;
+  transform: rotate(-2deg);
+}
+.nav-proxima__dibujo { display: grid; place-items: center; aspect-ratio: 1; padding: 0 9%; background: radial-gradient(ellipse at 50% 42%, #3a1d57, #190c2a); }
+.nav-proxima__ilustracion img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.nav-proxima__ilustracion span { display: block; padding: .75rem 1rem 1rem; color: #594739; font-size: .85rem; font-weight: 700; text-align: center; }
+.nav-proxima__principal { display: flex; flex-direction: column; align-items: flex-start; }
+.nav-proxima__tag { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .9rem; border: 1px solid #e8c97a77; border-radius: 999px; background: #e8c97a1f; color: #f4dca2; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.nav-proxima__titulo { margin: 1rem 0 .7rem; color: #fff8ec; font: 600 clamp(2.8rem, 5vw, 4.6rem)/.98 'Cormorant Garamond', Georgia, serif; }
+.nav-proxima__texto { max-width: 570px; margin: 0; color: #e8dfe7; font-size: 1.08rem; line-height: 1.6; }
+.nav-proxima__progreso { display: flex; align-items: center; gap: 1rem; width: 100%; margin-top: 1.65rem; padding: .8rem 1rem; border: 1px solid #e8c97a4d; border-radius: 16px; background: #fff8ea10; }
+.nav-proxima__corona { flex: none; width: 105px; }
+.nav-proxima__progreso div { display: flex; flex-direction: column; gap: .25rem; }
+.nav-proxima__progreso strong { color: #f4dca2; font-size: .95rem; }
+.nav-proxima__progreso span { color: #e5dce1; font-size: .86rem; line-height: 1.4; }
+.nav-proxima__cuenta-titulo { display: flex; align-items: center; gap: .5rem; margin: 1.7rem 0 .65rem; color: #f4dca2; font-size: .95rem; font-weight: 700; }
+.nav-proxima__cuenta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; width: 100%; max-width: 470px; }
+.nav-proxima__bloque { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .8rem .3rem .65rem; border: 1px solid #e8c97a4d; border-radius: 12px; background: #ffffff12; }
+.nav-proxima__numero { color: #f4dca2; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.nav-proxima__etiqueta { color: #e6dce4; font-size: .69rem; font-weight: 700; text-transform: uppercase; }
+.nav-proxima__disponible { display: flex; align-items: flex-start; gap: .55rem; max-width: 550px; margin: 1.4rem 0 0; color: #e8dfe7; font-size: .94rem; line-height: 1.5; }
+.nav-proxima__disponible svg { flex: none; margin-top: .15rem; color: #f4dca2; }
+.nav-proxima__enlaces { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.35rem; }
+.nav-proxima__boton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1.25rem; border: 1px solid #e8c97a88; border-radius: 999px; color: #f4dca2; font-weight: 700; text-decoration: none; }
+.nav-proxima__boton--principal { background: #e8c97a; color: #2c2231; }
+.nav-proxima__boton:hover { background: #e8c97a29; }
+.nav-proxima__boton--principal:hover { background: #f5dba0; }
+.nav-proxima a:focus-visible { outline: 3px solid #fff4cf; outline-offset: 3px; }
+@media (max-width: 800px) {
+  .nav-proxima__contenido { grid-template-columns: 1fr; max-width: 590px; }
+  .nav-proxima__ilustracion { width: min(100%, 390px); margin: 0 auto; transform: rotate(-1deg); }
+  .nav-proxima__principal { align-items: center; text-align: center; }
+  .nav-proxima__disponible { text-align: left; }
+  .nav-proxima__enlaces { justify-content: center; }
+}
+@media (max-width: 480px) {
+  .nav-proxima { padding-inline: 1rem; }
+  .nav-proxima__ilustracion { width: min(100%, 310px); }
+  .nav-proxima__progreso { text-align: left; }
+  .nav-proxima__corona { width: 85px; }
+  .nav-proxima__cuenta { gap: .35rem; }
+  .nav-proxima__enlaces { flex-direction: column; width: 100%; }
+}
+
+/* ─── Los cuatro domingos y la cita de la semana ─── */
+.nav-proxima__semanas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; width: 100%; max-width: 570px; margin: .8rem 0 0; padding: 0; list-style: none; }
+.nav-proxima__semana { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .7rem .3rem .6rem; border: 1px solid #e8c97a2e; border-radius: 12px; background: #ffffff0a; text-align: center; opacity: .62; }
+.nav-proxima__semana i { position: relative; display: block; width: 12px; height: 26px; margin-top: 14px; border-radius: 3px 3px 2px 2px; background: linear-gradient(90deg, #4b2a7c, #9168d4 35%, #5a3597); }
+.nav-proxima__semana--rosa i { background: linear-gradient(90deg, #b25a82, #f8bcd2 35%, #d97ba1); }
+.nav-proxima__semana strong { margin-top: .3rem; color: #fff4df; font: 600 1.15rem/1 'Cormorant Garamond', Georgia, serif; }
+.nav-proxima__semana span { color: #d9cfda; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.nav-proxima__semana--encendida { opacity: 1; border-color: #e8c97a80; background: #e8c97a17; }
+.nav-proxima__semana--encendida i::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 9px; height: 14px; margin-left: -4.5px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(ellipse at 50% 72%, #fffdf0 0 28%, #ffd36a 55%, #ff8a2a); box-shadow: 0 0 12px 4px #ffb85566; transform-origin: 50% 100%; animation: nav-proxima-llama 1.6s ease-in-out infinite alternate; }
+.nav-proxima__oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nav-proxima__cita { width: 100%; max-width: 570px; margin: 1.1rem 0 0; padding: .1rem 0 .1rem 1rem; border-left: 3px solid #e8c97a; color: #fff4df; font: italic 500 clamp(1.2rem, 2.2vw, 1.45rem)/1.3 'Cormorant Garamond', Georgia, serif; }
+.nav-proxima__cita cite { display: block; margin-top: .35rem; color: #e8c97a; font: 700 .72rem/1 'Lato', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+@keyframes nav-proxima-llama { from { transform: scale(1) rotate(-4deg); } to { transform: scale(.9, 1.15) rotate(4deg); } }
+
+/* ─── Cielo de estrellas que titilan ─── */
+.nav-proxima { overflow: hidden; }
+.nav-proxima::before, .nav-proxima::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.nav-proxima::before {
+  background-image: radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent), radial-gradient(1.2px 1.2px at 38% 62%, #ffe9b8 50%, transparent), radial-gradient(1.8px 1.8px at 67% 28%, #fff 50%, transparent), radial-gradient(1.2px 1.2px at 85% 74%, #fff 50%, transparent), radial-gradient(1.4px 1.4px at 54% 90%, #ffe9b8 50%, transparent);
+  background-size: 420px 380px;
+  opacity: .5;
+  animation: nav-proxima-estrellas 4.5s ease-in-out infinite alternate;
+}
+.nav-proxima::after {
+  background-image: radial-gradient(1.4px 1.4px at 24% 44%, #fff 50%, transparent), radial-gradient(2px 2px at 72% 12%, #fff3c9 50%, transparent), radial-gradient(1.2px 1.2px at 48% 80%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 92% 52%, #fff 50%, transparent);
+  background-size: 560px 470px;
+  opacity: .2;
+  animation: nav-proxima-estrellas 6s 1.2s ease-in-out infinite alternate-reverse;
+}
+@keyframes nav-proxima-estrellas { from { opacity: .15; } to { opacity: .6; } }
+.nav-proxima__contenido, .nav-proxima__volver { z-index: 1; }
+.nav-proxima__contenido { position: relative; }
+
+/* ─── Entrada de la página: la ilustración llega de lado y el contenido sube en cascada ─── */
+@keyframes nav-proxima-sube { from { opacity: 0; transform: translateY(22px); } }
+@keyframes nav-proxima-llega { from { opacity: 0; transform: translateX(-46px) rotate(-8deg) scale(.93); } }
+@keyframes nav-proxima-brota { from { opacity: 0; transform: scale(.7); } }
+.nav-proxima__volver { animation: nav-proxima-sube .6s cubic-bezier(.22, 1, .36, 1) both; }
+.nav-proxima__ilustracion { animation: nav-proxima-llega .95s cubic-bezier(.22, 1, .36, 1) .1s both; }
+.nav-proxima__principal > * { animation: nav-proxima-sube .7s cubic-bezier(.22, 1, .36, 1) both; }
+.nav-proxima__principal > :nth-child(1) { animation-delay: .15s; }
+.nav-proxima__principal > :nth-child(2) { animation-delay: .23s; }
+.nav-proxima__principal > :nth-child(3) { animation-delay: .31s; }
+.nav-proxima__principal > :nth-child(4) { animation-delay: .39s; }
+.nav-proxima__principal > :nth-child(5) { animation-delay: .47s; }
+.nav-proxima__principal > :nth-child(6) { animation-delay: .55s; }
+.nav-proxima__principal > :nth-child(7) { animation-delay: .63s; }
+.nav-proxima__principal > :nth-child(8) { animation-delay: .71s; }
+.nav-proxima__principal > :nth-child(9) { animation-delay: .79s; }
+.nav-proxima__principal > :nth-child(10) { animation-delay: .87s; }
+.nav-proxima__semana { animation: nav-proxima-brota .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.nav-proxima__semana:nth-child(1) { animation-delay: .6s; }
+.nav-proxima__semana:nth-child(2) { animation-delay: .7s; }
+.nav-proxima__semana:nth-child(3) { animation-delay: .8s; }
+.nav-proxima__semana:nth-child(4) { animation-delay: .9s; }
+.nav-proxima__bloque { animation: nav-proxima-brota .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.nav-proxima__bloque:nth-child(1) { animation-delay: .85s; }
+.nav-proxima__bloque:nth-child(2) { animation-delay: .93s; }
+.nav-proxima__bloque:nth-child(3) { animation-delay: 1.01s; }
+.nav-proxima__bloque:nth-child(4) { animation-delay: 1.09s; }
+@media (max-width: 480px) { .nav-proxima__semana strong { font-size: 1rem; } .nav-proxima__semana span { font-size: .64rem; } }
+@media (prefers-reduced-motion: reduce) { .nav-proxima *, .nav-proxima::before, .nav-proxima::after, .nav-proxima *::before { animation: none !important; } }

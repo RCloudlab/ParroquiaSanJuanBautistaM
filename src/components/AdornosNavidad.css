@@ -1,0 +1,135 @@
+/* Adornos de Navidad para todo el sitio (ver AdornosNavidad.tsx). */
+
+/* ─── Foquitos bajo el menú ─── */
+.luces-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 30px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 1%;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+/* El cable */
+.luces-menu::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(30, 40, 30, 0.75);
+}
+
+.navbar--hidden .luces-menu {
+  opacity: 0;
+}
+
+.luces-menu__foco {
+  position: relative;
+  width: 9px;
+  height: 13px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--foco);
+  box-shadow: 0 0 10px 3px var(--foco-luz);
+  animation: luces-parpadeo 2.2s ease-in-out infinite;
+}
+
+/* El casquillo */
+.luces-menu__foco::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: #2a3a2c;
+}
+
+.luces-menu__foco--rojo  { --foco: #ff5a4f; --foco-luz: rgba(255, 90, 79, 0.75); }
+.luces-menu__foco--oro   { --foco: #ffd36b; --foco-luz: rgba(255, 211, 107, 0.8); }
+.luces-menu__foco--verde { --foco: #5fd68a; --foco-luz: rgba(95, 214, 138, 0.7); }
+.luces-menu__foco--azul  { --foco: #6fb6ff; --foco-luz: rgba(111, 182, 255, 0.75); }
+
+@keyframes luces-parpadeo {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  50%      { opacity: 0.45; filter: brightness(0.8); }
+}
+
+@media (max-width: 760px) {
+  .luces-menu__foco:nth-child(2n) { display: none; }
+}
+
+@media (max-width: 420px) {
+  .luces-menu__foco:nth-child(4n + 1) { display: none; }
+}
+
+/* ─── Nieve sobre toda la página ─── */
+.nieve {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nieve span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  /* Sombra azulada: así el copo también se distingue sobre fondos claros */
+  box-shadow: 0 0 5px 1px rgba(150, 180, 220, 0.75);
+  opacity: 0.85;
+  animation: nieve-caer linear infinite;
+  will-change: transform;
+}
+
+@keyframes nieve-caer {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(var(--deriva, 10px), 52vh); }
+  100% { transform: translate(0, 104vh); }
+}
+
+/* ─── Nieve acumulada sobre el pie de página ─── */
+.footer {
+  position: relative;
+}
+
+.nieve-pie {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 3px);
+  height: 26px;
+  pointer-events: none;
+}
+
+.nieve-pie svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #fdfdff;
+  filter: drop-shadow(0 -2px 4px rgba(90, 120, 170, 0.25));
+}
+
+/* ─── Detalles de temporada en el resto del sitio ─── */
+/* El rombo de los divisores se vuelve una bayita roja de acebo */
+.temporada-navidad .section-divider__diamond {
+  background: #c62a3a;
+  border-radius: 50%;
+  transform: none;
+  box-shadow: -9px 0 0 -1px #2f7a4d, 9px 0 0 -1px #2f7a4d, 0 0 8px rgba(198, 42, 58, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nieve { display: none; }
+  .luces-menu__foco { animation: none; }
+}

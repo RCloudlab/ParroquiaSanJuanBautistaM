@@ -33,10 +33,6 @@ interface AcordeonProps {
 function Acordeon({ id, titulo, subtitulo, abierto, onToggle, children }: AcordeonProps) {
   return (
     <div className={`libro__item ${abierto ? 'libro__item--abierto' : ''}`}>
-      <Seo
-        titulo="Libro de Oraciones del Rosario"
-        descripcion="Todas las oraciones del Rosario, los misterios y las letanías para leer con calma o acompañar el rezo en grupo."
-      />
       <button
         className="libro__cabecera"
         onClick={() => onToggle(id)}
@@ -61,6 +57,10 @@ export default function RosarioLibro() {
 
   return (
     <RosarioMarco titulo="Libro de oraciones">
+      <Seo
+        titulo="Libro de Oraciones del Rosario"
+        descripcion="Todas las oraciones del Rosario, los misterios y las letanías para leer con calma o acompañar el rezo en grupo."
+      />
       <main className="libro">
         <section className="libro__seccion">
           <h2 className="libro__seccion-titulo">Cómo se reza el rosario</h2>

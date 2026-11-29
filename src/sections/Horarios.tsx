@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, BookOpen, FileText, ArrowRight, Tv2, Radio } from 'lucide-react';
+import CitaBiblica from '../components/CitaBiblica';
 import './Horarios.css';
 
 interface HoraMisa {
@@ -20,6 +21,8 @@ interface MisaRow {
   destacado?: boolean;
 }
 
+// Al cambiar un horario, actualizar también public/llms.txt (el resumen
+// que leen los asistentes de IA).
 const MISAS: MisaRow[] = [
   {
     dia: 'Lunes a Viernes',
@@ -87,6 +90,68 @@ const TRANSMISIONES = [
   { medio: 'Radio Sensitiva', detalle: 'Domingo · 10:00 am', tipo: 'radio' as const,    url: RADIO_URL },
 ];
 
+// Preguntas frecuentes en datos estructurados (schema.org FAQPage), armadas
+// con las mismas tablas de arriba para que nunca se desfasen. Es lo que
+// leen los buscadores y los asistentes de IA para responder "¿a qué hora
+// hay misa en la Parroquia San Juan Bautista de Maravatío?".
+const horasDe = (row: MisaRow) =>
+  row.turnos.flatMap(t => t.horas.map(h => `${h.hora} ${h.meridiano}`)).join(', ');
+const lista = (filas: { dia: string; horario: string }[]) =>
+  filas.map(f => `${f.dia}: ${f.horario}`).join('. ');
+
+const PREGUNTAS = [
+  {
+    pregunta: '¿A qué hora son las misas en la Parroquia San Juan Bautista de Maravatío?',
+    respuesta: `${MISAS.map(row => `${row.dia}: ${horasDe(row)}`).join('. ')}.`,
+  },
+  {
+    pregunta: '¿A qué hora son las misas del domingo en la Parroquia San Juan Bautista de Maravatío?',
+    respuesta: `Los domingos hay misa a las ${horasDe(MISAS[MISAS.length - 1])}.`,
+  },
+  {
+    pregunta: '¿Cuándo hay confesiones en la Parroquia San Juan Bautista de Maravatío?',
+    respuesta: `${lista(CONFESIONES)}.`,
+  },
+  {
+    pregunta: '¿Cuál es el horario de la notaría parroquial de San Juan Bautista en Maravatío?',
+    respuesta: `${lista(NOTARIA)}.`,
+  },
+  {
+    pregunta: '¿La Parroquia San Juan Bautista de Maravatío transmite la misa en vivo?',
+    respuesta: `Sí. ${TRANSMISIONES.map(t => `${t.medio}: ${t.detalle}`).join('. ')}.`,
+  },
+];
+
+const PREGUNTAS_JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: PREGUNTAS.map(p => ({
+    '@type': 'Question',
+    name: p.pregunta,
+    acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+  })),
+});
+
+// Lista día → horario de un servicio. Un horario partido ("mañana / tarde")
+// se muestra en dos renglones en lugar de cortarse a media frase.
+function ListaHorario({ filas }: { filas: { dia: string; horario: string }[] }) {
+  return (
+    <ul className="horarios__schedule-list">
+      {filas.map(f => (
+        <li
+          key={f.dia}
+          className={`horarios__schedule-item${f.horario === 'No hay servicio' ? ' horarios__schedule-item--closed' : ''}`}
+        >
+          <span className="horarios__schedule-day">{f.dia}</span>
+          <span className="horarios__schedule-time">
+            {f.horario.split(' / ').map(tramo => <span key={tramo}>{tramo}</span>)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // mostrarCta: el botón "Ver más horarios" solo tiene sentido fuera de
 // /horarios (en la home); la página standalone lo apaga.
 // completo: la home muestra el resumen (misas + confesiones); la página
@@ -98,85 +163,112 @@ export default function Horarios({
   mostrarCta?: boolean;
   completo?: boolean;
 }) {
+  // En su propia página (/horarios) el título es el encabezado principal.
+  const Titulo = completo ? 'h1' : 'h2';
   return (
     <section id="horarios" className="horarios">
+      {/* Solo en /horarios, para no repetir las mismas preguntas en el inicio */}
+      {completo && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: PREGUNTAS_JSON_LD }} />
+      )}
       <div className="section-container">
-        <h2 className="section-title">Horarios de Misas y Servicios</h2>
+        <Titulo className="section-title">Horarios de Misas y Servicios</Titulo>
         <div className="gold-divider" />
-        <p className="section-subtitle">
-          «Venid a mí todos los que estáis cansados y agobiados» — Mt 11,28
-        </p>
+        <CitaBiblica
+          texto="Vengan a mí todos los que están cansados y agobiados, y yo los aliviaré"
+          referencia="Mateo 11, 28"
+        />
 
-        <div className={`horarios__grid${completo ? '' : ' horarios__grid--solo-misas'}`}>
-          {/* Tabla de misas */}
-          <div className="card horarios__card-misas reveal">
+        <div className={`horarios__panel${completo ? '' : ' horarios__panel--resumen'}`}>
+          {/* Misas: una tabla Día · Mañana · Tarde. En celular cada día se
+              apila y las etiquetas "Mañana"/"Tarde" pasan junto a sus horas. */}
+          <div className="card horarios__misas reveal">
             <div className="horarios__card-header">
               <Clock size={22} className="horarios__icon" />
               <h3>Santa Misa</h3>
             </div>
-            <div className="horarios__dias">
+
+            <div className="horarios__tabla" role="table" aria-label="Horarios de misa">
+              <div className="horarios__fila horarios__fila--cabecera" role="row">
+                <span role="columnheader">Día</span>
+                <span role="columnheader">Mañana</span>
+                <span role="columnheader">Tarde</span>
+              </div>
+
               {MISAS.map(row => (
                 <div
                   key={row.dia}
-                  className={`horarios__dia-bloque${row.destacado ? ' horarios__dia-bloque--destacado' : ''}`}
+                  role="row"
+                  className={`horarios__fila${row.destacado ? ' horarios__fila--domingo' : ''}`}
                 >
-                  <div className="horarios__dia-nombre">
-                    <span>{row.dia}</span>
+                  <div className="horarios__dia" role="rowheader">
+                    {row.dia}
                     {row.destacado && <span className="horarios__dia-tag">Día del Señor</span>}
                   </div>
-                  <div className="horarios__turnos">
-                    {row.turnos.map(turno => (
-                      <div key={turno.etiqueta} className="horarios__turno">
-                        <span className="horarios__turno-etiqueta">{turno.etiqueta}</span>
-                        <div className="horarios__turno-horas">
-                          {turno.horas.map(h =>
-                            h.envivo ? (
+                  {row.turnos.map(turno => (
+                    <div key={turno.etiqueta} className="horarios__turno" role="cell">
+                      <span className="horarios__turno-etiqueta">{turno.etiqueta}</span>
+                      <div className="horarios__horas">
+                        {turno.horas.map(h => {
+                          const clave = `${h.hora}-${h.meridiano}`;
+                          const hora = (
+                            <span className="horarios__hora-texto">
+                              <span className="horarios__hora-num">{h.hora}</span>
+                              <span className="horarios__hora-mer">{h.meridiano}</span>
+                            </span>
+                          );
+                          if (h.envivo) {
+                            return (
                               <a
-                                key={`${h.hora}-${h.meridiano}`}
+                                key={clave}
                                 href={FACEBOOK_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="horarios__hora-chip horarios__hora-chip--envivo"
+                                className="horarios__hora horarios__hora--envivo"
                                 aria-label={`Misa de ${h.hora} ${h.meridiano} transmitida en vivo por Facebook`}
                                 title="Ver transmisión en Facebook"
                               >
-                                <span className="horarios__hora-num">{h.hora}</span>
-                                <span className="horarios__hora-mer">{h.meridiano}</span>
-                                <span className="horarios__envivo-tag">
+                                {hora}
+                                <span className="horarios__hora-nota">
                                   <span className="horarios__envivo-dot" />
                                   En vivo
                                 </span>
                               </a>
-                            ) : h.etiqueta ? (
+                            );
+                          }
+                          if (h.etiqueta) {
+                            return (
                               <span
-                                key={`${h.hora}-${h.meridiano}`}
-                                className="horarios__hora-chip horarios__hora-chip--envivo horarios__hora-chip--etiqueta"
+                                key={clave}
+                                className="horarios__hora horarios__hora--especial"
                                 aria-label={`Misa de ${h.hora} ${h.meridiano}, ${h.etiqueta}`}
                               >
-                                <span className="horarios__hora-num">{h.hora}</span>
-                                <span className="horarios__hora-mer">{h.meridiano}</span>
-                                <span className="horarios__envivo-tag">{h.etiqueta}</span>
+                                {hora}
+                                <span className="horarios__hora-nota">{h.etiqueta}</span>
                               </span>
-                            ) : (
-                              <span key={`${h.hora}-${h.meridiano}`} className="horarios__hora-chip">
-                                <span className="horarios__hora-num">{h.hora}</span>
-                                <span className="horarios__hora-mer">{h.meridiano}</span>
-                              </span>
-                            )
-                          )}
-                        </div>
+                            );
+                          }
+                          return <span key={clave} className="horarios__hora">{hora}</span>;
+                        })}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
 
-            {/* Confesiones — bloque destacado, separado visualmente del resto */}
-            <div className="horarios__confesiones horarios__confesiones--destacada">
-              <div className="horarios__card-header horarios__card-header--sub">
-                <FileText size={18} className="horarios__icon" />
-                <h4>Confesiones</h4>
+            <p className="horarios__note">
+              * Los horarios pueden variar en días festivos. Consulta el tablón de avisos.
+            </p>
+          </div>
+
+          {/* Servicios: confesiones y transmisiones siempre; notaría y
+              librería solo en la página /horarios. */}
+          <div className="horarios__servicios">
+            <div className="card horarios__servicio reveal">
+              <div className="horarios__card-header">
+                <FileText size={20} className="horarios__icon" />
+                <h3>Confesiones</h3>
               </div>
               <ul className="horarios__schedule-list">
                 {CONFESIONES.map(c => (
@@ -188,11 +280,10 @@ export default function Horarios({
               </ul>
             </div>
 
-            {/* Transmisiones en vivo */}
-            <div className="horarios__confesiones">
-              <div className="horarios__card-header horarios__card-header--sub">
-                <Tv2 size={18} className="horarios__icon" />
-                <h4>Transmisiones de Misa</h4>
+            <div className="card horarios__servicio reveal">
+              <div className="horarios__card-header">
+                <Tv2 size={20} className="horarios__icon" />
+                <h3>Misa en vivo</h3>
               </div>
               <ul className="horarios__schedule-list">
                 {TRANSMISIONES.map(t => (
@@ -211,78 +302,38 @@ export default function Horarios({
                       )}
                       {t.medio}
                     </a>
-                    <span className="horarios__schedule-time">{t.detalle}</span>
+                    <span className="horarios__schedule-time"><span>{t.detalle}</span></span>
                   </li>
                 ))}
               </ul>
-              <p className="horarios__note">
-                La misa de 8:00 am se transmite en vivo por{' '}
-                <a
-                  href={FACEBOOK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="horarios__fb-link"
-                >
-                  Facebook
-                </a>
-                {' '}y a las 10:00 am por{' '}
-                <a
-                  href={RADIO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="horarios__radio horarios__radio--link"
-                >
-                  <Radio size={14} className="horarios__radio-icon" />
-                  Radio Sensitiva
-                </a>
-              </p>
             </div>
 
-            <p className="horarios__note">
-              * Los horarios pueden variar en días festivos. Consulta el tablón de avisos.
-            </p>
+            {completo && (
+              <>
+                <div className="card horarios__servicio reveal">
+                  <div className="horarios__card-header">
+                    <FileText size={20} className="horarios__icon" />
+                    <h3>Notaría Parroquial</h3>
+                  </div>
+                  <p className="horarios__side-desc">
+                    Tramitación de certificados de bautismo, confirmación, matrimonio y defunción.
+                  </p>
+                  <ListaHorario filas={NOTARIA} />
+                </div>
+
+                <div className="card horarios__servicio reveal">
+                  <div className="horarios__card-header">
+                    <BookOpen size={20} className="horarios__icon" />
+                    <h3>Librería / Tienda Religiosa</h3>
+                  </div>
+                  <p className="horarios__side-desc">
+                    Biblias, rosarios, medallas, velas y artículos religiosos para toda la familia.
+                  </p>
+                  <ListaHorario filas={LIBRERIA} />
+                </div>
+              </>
+            )}
           </div>
-
-          {/* Notaría y Librería — solo en la página /horarios */}
-          {completo && (
-          <div className="horarios__side">
-            <div className="card horarios__card-notaria reveal">
-              <div className="horarios__card-header">
-                <FileText size={22} className="horarios__icon" />
-                <h3>Notaría Parroquial</h3>
-              </div>
-              <p className="horarios__side-desc">
-                Tramitación de certificados de bautismo, confirmación, matrimonio y defunción.
-              </p>
-              <ul className="horarios__schedule-list">
-                {NOTARIA.map(n => (
-                  <li key={n.dia} className={`horarios__schedule-item${n.horario === 'No hay servicio' ? ' horarios__schedule-item--closed' : ''}`}>
-                    <span className="horarios__schedule-day">{n.dia}</span>
-                    <span className="horarios__schedule-time">{n.horario}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="card horarios__card-libreria reveal">
-              <div className="horarios__card-header">
-                <BookOpen size={22} className="horarios__icon" />
-                <h3>Librería / Tienda Religiosa</h3>
-              </div>
-              <p className="horarios__side-desc">
-                Biblias, rosarios, medallas, velas y artículos religiosos para toda la familia.
-              </p>
-              <ul className="horarios__schedule-list">
-                {LIBRERIA.map(n => (
-                  <li key={n.dia} className={`horarios__schedule-item${n.horario === 'No hay servicio' ? ' horarios__schedule-item--closed' : ''}`}>
-                    <span className="horarios__schedule-day">{n.dia}</span>
-                    <span className="horarios__schedule-time">{n.horario}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          )}
         </div>
 
         {mostrarCta && (

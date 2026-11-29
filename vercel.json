@@ -1,9 +1,30 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/admin", "destination": "/app.html" },
+    { "source": "/admin/:ruta*", "destination": "/app.html" },
+    { "source": "/sacramentos", "destination": "/app.html" },
+
+    { "source": "/horarios", "destination": "/horarios/index.html" },
+    { "source": "/contacto", "destination": "/contacto/index.html" },
+    { "source": "/eventos", "destination": "/eventos/index.html" },
+    { "source": "/eventos/navidad", "destination": "/eventos/navidad/index.html" },
+    { "source": "/eventos/navidad/virtual", "destination": "/eventos/navidad/virtual/index.html" },
+    { "source": "/eventos/adviento", "destination": "/eventos/adviento/index.html" },
+    { "source": "/evangelio", "destination": "/evangelio/index.html" },
+    { "source": "/rosario", "destination": "/rosario/index.html" },
+    { "source": "/rosario/guiado", "destination": "/rosario/guiado/index.html" },
+    { "source": "/rosario/contador", "destination": "/rosario/contador/index.html" },
+    { "source": "/rosario/libro", "destination": "/rosario/libro/index.html" },
+    { "source": "/sacramentos/bautizo", "destination": "/sacramentos/bautizo/index.html" },
+    { "source": "/sacramentos/primera-comunion", "destination": "/sacramentos/primera-comunion/index.html" },
+    { "source": "/sacramentos/confirmacion", "destination": "/sacramentos/confirmacion/index.html" },
+    { "source": "/sacramentos/boda", "destination": "/sacramentos/boda/index.html" },
+    { "source": "/sacramentos/difuntos", "destination": "/sacramentos/difuntos/index.html" },
+    { "source": "/sacramentos/notaria", "destination": "/sacramentos/notaria/index.html" },
+    { "source": "/historia", "destination": "/historia/index.html" },
+    { "source": "/capillas", "destination": "/capillas/index.html" },
+    { "source": "/virgen-de-los-dolores", "destination": "/virgen-de-los-dolores/index.html" },
+    { "source": "/galeria", "destination": "/galeria/index.html" }
   ]
 }

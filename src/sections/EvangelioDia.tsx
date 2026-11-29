@@ -4,6 +4,7 @@ import { BookOpenText, ArrowRight, Headphones, ExternalLink, Loader2 } from 'luc
 import type { EvangelioRow } from '../lib/database.types';
 import { obtenerEvangelioDeHoy } from '../admin/evangelio/evangelioApi';
 import { fechaLargaEvangelio } from '../components/evangelioFormato';
+import CitaBiblica from '../components/CitaBiblica';
 import './EvangelioDia.css';
 
 export default function EvangelioDia() {
@@ -34,9 +35,7 @@ export default function EvangelioDia() {
       <div className="section-container">
         <h2 className="section-title">Evangelio del Día</h2>
         <div className="gold-divider" />
-        <p className="section-subtitle">
-          «Tu palabra es lámpara para mis pasos» — Sal 119,105
-        </p>
+        <CitaBiblica texto="Tu palabra es lámpara para mis pasos, luz en mi sendero" referencia="Salmo 119, 105" />
 
         {evangelio === undefined ? (
           <div className="evangelio__cargando"><Loader2 size={22} className="evangelio__spin" /></div>

@@ -18,7 +18,7 @@ export default function ContactoPage() {
       />
       <Navbar />
       <main className="page-standalone">
-        <Contacto />
+        <Contacto comoPagina />
       </main>
       <Footer />
     </>

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { NievePie } from './AdornosNavidad';
+import { esTemporadaNavidad } from '../lib/temporada';
 import './Footer.css';
 
 function IconFacebook() {
@@ -43,6 +45,9 @@ export default function Footer() {
     <footer className="footer">
       {/* Franja dorada */}
       <div className="footer__top-band" />
+
+      {/* Temporada navideña: nieve acumulada sobre el borde del pie */}
+      {esTemporadaNavidad() && <NievePie />}
 
       <div className="footer__body">
         <div className="footer__inner">

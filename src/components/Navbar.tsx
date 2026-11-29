@@ -2,11 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ChevronDown, Mail } from 'lucide-react';
 import { REQUISITOS } from '../data/requisitos';
+import { LucesMenu } from './AdornosNavidad';
+import { temporadaActual } from '../lib/temporada';
 import './Navbar.css';
 
 interface NavChild {
   label: string;
   route: string;
+  /** Muestra la etiqueta dorada "Nuevo" (eventos especiales). */
+  nuevo?: boolean;
 }
 
 interface NavLink {
@@ -38,7 +42,14 @@ const NAV_LINKS: NavLink[] = [
     route: '/sacramentos',
     children: REQUISITOS.map(r => ({ label: r.titulo, route: `/sacramentos/${r.id}` })),
   },
-  { label: 'Eventos', route: '/eventos' },
+  {
+    label: 'Eventos',
+    route: '/eventos',
+    children: [
+      { label: 'Calendario de eventos', route: '/eventos' },
+      { label: 'Tarjeta navideña', route: '/eventos/navidad', nuevo: true },
+    ],
+  },
 ];
 
 export default function Navbar() {
@@ -49,6 +60,7 @@ export default function Navbar() {
   const lastScrollY = useRef(0);
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const temporada = temporadaActual()?.tipo;
 
   // Cierra el drawer móvil al cambiar de ruta
   useEffect(() => {
@@ -109,6 +121,10 @@ export default function Navbar() {
         hidden  ? 'navbar--hidden'  : '',
       ].filter(Boolean).join(' ')}
     >
+      {/* Navidad: foquitos colgando bajo el menú (con el menú del teléfono
+          abierto se quitan para no encimarse). */}
+      {!open && temporada === 'navidad' && <LucesMenu />}
+
       <div className="navbar__inner">
         {/* Logo — Link limpio, sin setTimeout */}
         <Link
@@ -158,6 +174,7 @@ export default function Navbar() {
                         role="menuitem"
                       >
                         {child.label}
+                        {child.nuevo && <span className="navbar__nuevo">Nuevo</span>}
                       </Link>
                     ))}
                   </div>
@@ -246,6 +263,7 @@ export default function Navbar() {
                       to={child.route}
                     >
                       {child.label}
+                      {child.nuevo && <span className="navbar__nuevo">Nuevo</span>}
                     </Link>
                   ))}
                 </div>

@@ -815,3 +815,25 @@
     opacity: 1;
   }
 }
+.eventos__adviento {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 136px;
+  margin-bottom: 1.3rem;
+  padding: 1.2rem 1.8rem;
+  border: 1px solid #c4a374;
+  border-radius: 18px;
+  background: radial-gradient(circle at 12% 30%, #6b4764, transparent 36%), linear-gradient(115deg, #352b46, #152e32);
+  color: #f7ead5;
+  box-shadow: 0 13px 35px #241f3038;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.eventos__adviento:hover { transform: translateY(-3px); box-shadow: 0 20px 42px #241f3048; }
+.eventos__adviento > svg { margin-left: auto; flex: none; color: #dfc58e; }
+.eventos__adviento-texto { display: flex; flex-direction: column; gap: .2rem; }
+.eventos__adviento-texto small { color: #e3c88f; font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.eventos__adviento-texto strong { font: 600 clamp(1.5rem, 3vw, 2.2rem)/1.05 'Cormorant Garamond', Georgia, serif; }
+.eventos__adviento-texto > span { color: #e5dfd8; font-size: .95rem; }
+.eventos__adviento-corona { flex: none; width: 128px; }
+@media (max-width: 550px) { .eventos__adviento { gap: .8rem; padding: 1.1rem; } .eventos__adviento-corona { width: 88px; } .eventos__adviento > svg { display: none; } }

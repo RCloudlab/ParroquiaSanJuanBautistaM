@@ -1,42 +1,71 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Parroquia Católica San Juan Bautista — Horarios de misas, sacramentos, eventos y contacto." />
-    <title>Parroquia San Juan Bautista — Apóstol</title>
+    <meta name="theme-color" content="#8B1A1A" />
 
-    <!-- Datos estructurados: le dicen a Google que esto es una iglesia
-         local en Maravatío, con su dirección y teléfono -->
+    <!-- Título y descripción de respaldo. Al compilar, scripts/prerender.mjs
+         reemplaza este bloque por los de cada página (componente Seo). -->
+    <!--seo:inicio-->
+    <meta name="description" content="Parroquia San Juan Bautista en Maravatío, Michoacán: horarios de misas, sacramentos, eventos y contacto." />
+    <title>Parroquia San Juan Bautista · Maravatío, Michoacán</title>
+    <!--seo:fin-->
+
+    <!-- Datos estructurados: le dicen a Google y a los asistentes de IA que
+         esto es una parroquia católica en Maravatío, con su dirección,
+         teléfono y redes; y cuál es el nombre del sitio. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Church",
-        "name": "Parroquia San Juan Bautista",
-        "url": "https://sanjuanmaravatio.org/",
-        "image": "https://sanjuanmaravatio.org/optimized/hero-1600.webp",
-        "logo": "https://sanjuanmaravatio.org/icon-512.png",
-        "telephone": "+52 447 478 2005",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Calle Madero s/n, Colonia Centro",
-          "addressLocality": "Maravatío",
-          "addressRegion": "Michoacán",
-          "postalCode": "61250",
-          "addressCountry": "MX"
-        },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": 19.9009,
-          "longitude": -100.4498
-        },
-        "sameAs": [
-          "https://www.facebook.com/ParroquiaSanJuanBautistaMaravatioMich",
-          "https://www.instagram.com/psjbautistamaravatio/",
-          "https://www.tiktok.com/@parroquiasjbm"
+        "@graph": [
+          {
+            "@type": "CatholicChurch",
+            "@id": "https://sanjuanmaravatio.org/#parroquia",
+            "name": "Parroquia San Juan Bautista",
+            "alternateName": [
+              "Parroquia de San Juan Bautista Maravatío",
+              "Parroquia San Juan Bautista de Maravatío, Michoacán"
+            ],
+            "description": "Parroquia católica en el centro de Maravatío, Michoacán. Misas diarias, confesiones, sacramentos y notaría parroquial.",
+            "url": "https://sanjuanmaravatio.org/",
+            "image": "https://sanjuanmaravatio.org/optimized/hero-1600.webp",
+            "logo": "https://sanjuanmaravatio.org/icon-512.png",
+            "telephone": "+52 447 478 2005",
+            "email": "pastoraldemediospsjb@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Calle Madero s/n, Colonia Centro",
+              "addressLocality": "Maravatío",
+              "addressRegion": "Michoacán",
+              "postalCode": "61250",
+              "addressCountry": "MX"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 19.9009,
+              "longitude": -100.4498
+            },
+            "areaServed": "Maravatío de Ocampo, Michoacán",
+            "isAccessibleForFree": true,
+            "sameAs": [
+              "https://www.facebook.com/ParroquiaSanJuanBautistaMaravatioMich",
+              "https://www.instagram.com/psjbautistamaravatio/",
+              "https://www.tiktok.com/@parroquiasjbm"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sanjuanmaravatio.org/#sitio",
+            "url": "https://sanjuanmaravatio.org/",
+            "name": "Parroquia San Juan Bautista",
+            "alternateName": "Parroquia San Juan Bautista Maravatío",
+            "inLanguage": "es-MX",
+            "publisher": { "@id": "https://sanjuanmaravatio.org/#parroquia" }
+          }
         ]
       }
     </script>
@@ -45,17 +74,6 @@
          bloquee el primer render más de lo necesario -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-    <!-- La foto de fondo del Hero es el LCP de la página: se precarga
-         para que el navegador la pida desde el primer instante -->
-    <link
-      rel="preload"
-      as="image"
-      href="/optimized/hero-1600.webp"
-      imagesrcset="/optimized/hero-480.webp 480w, /optimized/hero-960.webp 960w, /optimized/hero-1600.webp 1600w, /optimized/hero-2200.webp 2200w"
-      imagesizes="100vw"
-      fetchpriority="high"
-    />
   </head>
   <body>
     <div id="root"></div>

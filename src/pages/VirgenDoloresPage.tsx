@@ -59,7 +59,7 @@ export default function VirgenDoloresPage() {
               <Star size={16} fill="currentColor" />
             </div>
             <h1 className="virgen-page__title">
-              <span className="virgen-page__title-line">Nuestra Señora</span>
+              <span className="virgen-page__title-line">Nuestra Señora</span>{' '}
               <span className="virgen-page__title-accent">de los Dolores</span>
             </h1>
             <p className="virgen-page__subtitle">Copatrona de la Parroquia de San Juan Bautista · 15 de septiembre</p>

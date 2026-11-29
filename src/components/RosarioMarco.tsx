@@ -35,7 +35,7 @@ export default function RosarioMarco({ titulo, misterio, children }: Props) {
       <header className="rosario-marco__barra">
         <Link to="/rosario" className="rosario-marco__volver" aria-label="Volver al inicio del rosario">
           <ArrowLeft size={20} />
-          <span className="rosario-marco__titulo">{titulo}</span>
+          <h1 className="rosario-marco__titulo">{titulo}</h1>
         </Link>
         <div className="rosario-marco__ajustes" role="group" aria-label="Ajustes de lectura">
           <button

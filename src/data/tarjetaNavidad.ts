@@ -1,0 +1,69 @@
+// Datos del creador de tarjetas navideñas (página /eventos/navidad). Todo
+// lo editable vive aquí: los diseños, las oraciones y el enlace que se
+// imprime en la tarjeta para que cada quien cree la suya.
+
+/** Enlace impreso en la tarjeta y enviado junto con ella al compartir. */
+export const ENLACE_CORTO = 'sanjuanmaravatio.org/eventos/navidad';
+export const ENLACE = `https://${ENLACE_CORTO}`;
+export const ENLACE_VIRTUAL = `${ENLACE}/virtual`;
+
+/** El fragmento viaja con el enlace, pero no se envía al servidor. */
+export function enlaceTarjetaVirtual(apellido: string, mensajeId: string, disenoId: string) {
+  const datos = new URLSearchParams();
+  if (apellido.trim()) datos.set('familia', apellido.trim().slice(0, 36));
+  datos.set('oracion', mensajeId);
+  datos.set('diseno', disenoId);
+  return `${ENLACE_VIRTUAL}#${datos.toString()}`;
+}
+
+export type AdornoTarjeta = 'estrellas' | 'nochebuenas' | 'nieve' | 'acebo';
+
+export interface DisenoTarjeta {
+  id: string;
+  nombre: string;
+  /** Degradado del fondo, de arriba a abajo. */
+  fondo: [string, string];
+  /** Dorado (o equivalente) de marcos, título y detalles. */
+  acento: string;
+  texto: string;
+  suave: string;
+  adorno: AdornoTarjeta;
+  /** Escena original; la foto familiar se añade como retrato secundario. */
+  ilustracion?: string;
+  /** Zona reservada para el texto en la ilustración. */
+  disposicion?: 'superior' | 'inferior';
+}
+
+export const DISENOS: DisenoTarjeta[] = [
+  { id: 'belen-ilustrado', nombre: 'Belén bajo la estrella', fondo: ['#0c2a64', '#081d46'], acento: '#f3ce77', texto: '#ffffff', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/belen-azul.webp' },
+  { id: 'pesebre-acuarela', nombre: 'Pesebre en acuarela', fondo: ['#f7ebd5', '#f0dfbe'], acento: '#345440', texto: '#284032', suave: '#755c46', adorno: 'acebo', ilustracion: '/navidad/belen-acuarela.webp' },
+  { id: 'belen-retablo', nombre: 'Retablo de Navidad', fondo: ['#19383a', '#6b0912'], acento: '#f4d58a', texto: '#fff7e8', suave: '#f1d9bd', adorno: 'nochebuenas', ilustracion: '/navidad/belen-retablo.webp' },
+  { id: 'belen-papel', nombre: 'Belén de papel', fondo: ['#1b3044', '#f5e3c4'], acento: '#355443', texto: '#2e4138', suave: '#655446', adorno: 'acebo', ilustracion: '/navidad/belen-papel.webp' },
+  { id: 'belen-cielo', nombre: 'Cielo de Belén', fondo: ['#071b49', '#152c53'], acento: '#f4d58a', texto: '#fff9ec', suave: '#e1e7f0', adorno: 'estrellas', ilustracion: '/navidad/belen-cielo.webp', disposicion: 'superior' },
+  { id: 'belen-pergamino', nombre: 'Pesebre de pergamino', fondo: ['#f8ead4', '#eed7b8'], acento: '#315548', texto: '#34463a', suave: '#705b48', adorno: 'acebo', ilustracion: '/navidad/belen-pergamino.webp', disposicion: 'superior' },
+  { id: 'belen',      nombre: 'Noche de Belén', fondo: ['#0a1030', '#1c2356'], acento: '#f2d68c', texto: '#ffffff', suave: '#c7cff0', adorno: 'estrellas' },
+  { id: 'nochebuena', nombre: 'Nochebuena',     fondo: ['#8a1422', '#4d0a13'], acento: '#f5d98f', texto: '#fff8ec', suave: '#f3d2c8', adorno: 'nochebuenas' },
+  { id: 'pino',       nombre: 'Pino nevado',    fondo: ['#12493a', '#082c22'], acento: '#f2d68c', texto: '#fbfff8', suave: '#cfe5d8', adorno: 'nieve' },
+  { id: 'marfil',     nombre: 'Marfil',         fondo: ['#fcf5e3', '#f0e0bc'], acento: '#a8782c', texto: '#7c1524', suave: '#6c5a43', adorno: 'acebo' },
+];
+
+export interface MensajeTarjeta {
+  id: string;
+  /** Etiqueta corta para elegirlo en la lista. */
+  titulo: string;
+  texto: string;
+  /** Cita bíblica, si el texto lo es. */
+  cita?: string;
+}
+
+/** Oraciones y bendiciones para los seres queridos. Cortas a propósito:
+ *  deben caber en cuatro renglones de la tarjeta. */
+export const MENSAJES: MensajeTarjeta[] = [
+  { id: 'paz',       titulo: 'Paz en tu hogar',      texto: 'Que el Niño Dios nazca en tu hogar y lo llene de paz, salud y amor.' },
+  { id: 'gloria',    titulo: 'Gloria a Dios',        texto: 'Gloria a Dios en las alturas, y en la tierra paz a los hombres que ama el Señor.', cita: 'Lucas 2, 14' },
+  { id: 'luz',       titulo: 'Luz en tu camino',     texto: 'Que la luz de Belén ilumine tu camino y cuide siempre de tu familia.' },
+  { id: 'salvador',  titulo: 'Nos ha nacido',        texto: 'Les ha nacido hoy, en la ciudad de David, un Salvador, que es el Cristo Señor.', cita: 'Lucas 2, 11' },
+  { id: 'gracias',   titulo: 'Gracias por ti',       texto: 'Damos gracias a Dios por tu vida. Que Jesús recién nacido te bendiga.' },
+  { id: 'emmanuel',  titulo: 'Dios con nosotros',    texto: 'La Virgen dará a luz un hijo y le pondrán por nombre Emmanuel, que significa: Dios con nosotros.', cita: 'Mateo 1, 23' },
+  { id: 'ano-nuevo', titulo: 'Navidad y Año Nuevo',  texto: 'Feliz Navidad y un Año Nuevo lleno de bendiciones para tu familia.' },
+];

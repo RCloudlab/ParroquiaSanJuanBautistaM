@@ -18,7 +18,7 @@ export default function EventosPage() {
       <Navbar />
       <main className="page-standalone">
         <ErrorBoundary seccion="Eventos">
-          <Eventos />
+          <Eventos comoPagina />
         </ErrorBoundary>
       </main>
       <Footer />

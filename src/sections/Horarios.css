@@ -2,19 +2,11 @@
   background: var(--cream);
 }
 
-.horarios__grid {
-  display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 2rem;
-  align-items: start;
-}
-
-/* En la home no se muestran Notaría ni Librería: la tarjeta de misas queda
-   sola y se centra en lugar de estirarse a todo el ancho */
-.horarios__grid--solo-misas {
-  grid-template-columns: 1fr;
-  max-width: 760px;
-  margin-inline: auto;
+/* Tarjeta de misas arriba, a todo el ancho; debajo, las de servicios */
+.horarios__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .horarios__cta {
@@ -33,12 +25,12 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
 }
 
 .horarios__card-header h3 {
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   color: var(--red-deep);
 }
 
@@ -47,159 +39,149 @@
   flex-shrink: 0;
 }
 
-/* Bloques de misas por día */
-.horarios__dias {
+/* ─── Tabla de misas: Día · Mañana · Tarde ─── */
+.horarios__fila {
+  display: grid;
+  /* La mañana del domingo trae cinco misas: esa columna es la más ancha */
+  grid-template-columns: 170px minmax(0, 1.65fr) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: center;
+  padding: 1.05rem 1rem;
+  border-top: 1px solid rgba(107,101,96,0.16);
+}
+
+.horarios__fila--cabecera {
+  padding-block: 0 0.65rem;
+  border-top: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+/* El domingo, que es el que más se consulta, va resaltado */
+.horarios__fila--domingo {
+  background: rgba(201,168,76,0.1);
+  border-top-color: rgba(201,168,76,0.4);
+  border-radius: 0 0 12px 12px;
+  box-shadow: inset 4px 0 0 var(--gold-mid);
+}
+
+.horarios__dia {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.horarios__dia-bloque {
-  border: 1px solid rgba(107,101,96,0.15);
-  border-left: 4px solid var(--teal-zocalo);
-  border-radius: 10px;
-  padding: 1rem 1.15rem;
-  transition: background 0.18s, box-shadow 0.18s;
-}
-
-.horarios__dia-bloque:hover {
-  background: rgba(139,26,26,0.03);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-}
-
-.horarios__dia-bloque--destacado {
-  background: rgba(201,168,76,0.08);
-  border-left-color: var(--gold-mid);
-}
-
-.horarios__dia-nombre {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: flex-start;
+  gap: 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--stone-dark);
-  margin-bottom: 0.75rem;
 }
 
-.horarios__dia-bloque--destacado .horarios__dia-nombre {
+.horarios__fila--domingo .horarios__dia {
   color: var(--red-deep);
 }
 
 .horarios__dia-tag {
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-mid);
+  color: var(--gold-deep, var(--gold-mid));
   border: 1px solid var(--gold-mid);
   border-radius: 20px;
-  padding: 0.15rem 0.6rem;
+  padding: 0.12rem 0.55rem;
 }
 
-.horarios__turnos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.horarios__turno {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-}
-
+/* "Mañana"/"Tarde" junto a las horas: en escritorio ya lo dice la cabecera */
 .horarios__turno-etiqueta {
-  flex-shrink: 0;
-  width: 4.5rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--stone);
+  display: none;
 }
 
-.horarios__turno-horas {
+.horarios__horas {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 0.5rem;
 }
 
-.horarios__hora-chip {
+/* Cada hora: número grande sobre fondo suave; las especiales llevan una
+   nota pequeña debajo ("En vivo", "Pro pópulo") */
+.horarios__hora {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  background: linear-gradient(135deg, var(--teal-zocalo), var(--teal-deep));
-  color: var(--white-pure);
-  padding: 0.45rem 0.95rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(31,107,92,0.22);
-  transition: transform 0.15s, box-shadow 0.15s;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 4.9rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(31,107,92,0.22);
+  background: rgba(31,107,92,0.08);
+  color: var(--teal-deep);
+  text-decoration: none;
 }
 
-.horarios__hora-chip:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(31,107,92,0.3);
+.horarios__hora-texto {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  white-space: nowrap;
 }
 
 .horarios__hora-num {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
 }
 
 .horarios__hora-mer {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
-/* Misa transmitida en vivo (domingo 9:00 am): enlaza a la transmisión */
-.horarios__hora-chip--envivo {
-  background: linear-gradient(135deg, var(--red-deep), var(--red-mid));
-  border: 1.5px solid var(--gold-mid);
-  box-shadow: 0 3px 12px rgba(139,26,26,0.35);
-  padding: 0.5rem 1.05rem;
-  color: var(--white-pure);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.horarios__hora-chip--envivo:hover {
-  box-shadow: 0 5px 16px rgba(139,26,26,0.45);
-}
-
-.horarios__hora-chip--envivo .horarios__hora-num {
-  font-size: 1.32rem;
-}
-
-.horarios__envivo-tag {
+.horarios__hora-nota {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  align-self: center;
-  margin-left: 0.35rem;
-  background: rgba(255,255,255,0.16);
-  border-radius: 20px;
-  padding: 0.18rem 0.55rem;
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Misa transmitida en vivo: es un enlace a la transmisión */
+.horarios__hora--envivo {
+  border-color: var(--red-deep);
+  background: linear-gradient(135deg, var(--red-deep), var(--red-mid));
+  color: var(--white-pure);
+  box-shadow: 0 3px 10px rgba(139,26,26,0.28);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.horarios__hora--envivo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(139,26,26,0.4);
+}
+
+.horarios__hora--envivo:focus-visible {
+  outline: 2px solid var(--gold-mid);
+  outline-offset: 2px;
 }
 
 .horarios__envivo-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--gold-mid);
+  background: var(--gold-light, var(--gold-mid));
   animation: envivoPulse 1.4s ease-in-out infinite;
 }
 
@@ -208,32 +190,32 @@
   50%      { opacity: 0.45; transform: scale(0.75); }
 }
 
-/* Misa con etiqueta especial (12:00 pm "Pro pópulo"): mismo estilo que la
-   de en vivo, pero no es un enlace, así que el cursor queda normal */
-.horarios__hora-chip--etiqueta {
-  cursor: default;
+/* Misa con nota propia (12:00 pm "Pro pópulo") */
+.horarios__hora--especial {
+  border-color: var(--gold-mid);
+  background: rgba(201,168,76,0.18);
+  color: var(--red-deep);
 }
 
 .horarios__note {
-  margin-top: 1.25rem;
-  font-size: 0.9rem;
+  margin-top: 1.1rem;
+  font-size: 0.88rem;
   color: var(--stone);
   font-style: italic;
-  border-top: 1px dashed rgba(107,101,96,0.2);
-  padding-top: 0.75rem;
 }
 
-/* Notaría / Librería */
-.horarios__side {
-  display: flex;
-  flex-direction: column;
+/* ─── Tarjetas de servicios ─── */
+.horarios__servicios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
+  align-items: start;
 }
 
 .horarios__side-desc {
   font-size: 0.95rem;
   color: var(--stone);
-  margin-bottom: 1rem;
+  margin-bottom: 0.6rem;
   line-height: 1.6;
 }
 
@@ -241,84 +223,44 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
 }
 
 .horarios__schedule-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 0.6rem 0;
-  border-bottom: 1px dotted rgba(107,101,96,0.15);
-  font-size: 0.95rem;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid rgba(107,101,96,0.14);
+  font-size: 0.98rem;
+}
+
+.horarios__schedule-item:first-child {
+  border-top: none;
 }
 
 .horarios__schedule-day {
-  font-weight: 600;
+  flex-shrink: 0;
+  font-weight: 700;
   color: var(--stone-dark);
 }
 
 .horarios__schedule-time {
   color: var(--terracotta-dark);
-  font-weight: 500;
+  font-weight: 600;
   text-align: right;
 }
 
-.horarios__confesiones {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px dashed rgba(107,101,96,0.2);
-}
-
-/* Confesiones: bloque propio con fondo y filete dorado, para que no se lea
-   como una nota al pie de las misas sino como un servicio en sí mismo */
-.horarios__confesiones--destacada {
-  margin-top: 1.75rem;
-  padding: 1.1rem 1.25rem 1.25rem;
-  border-top: none;
-  border-left: 3px solid var(--gold-mid);
-  border-radius: 0 12px 12px 0;
-  background: linear-gradient(
-    100deg,
-    rgba(201,168,76,0.13),
-    rgba(201,168,76,0.04) 65%,
-    transparent
-  );
-}
-
-.horarios__confesiones--destacada .horarios__card-header--sub h4 {
-  color: var(--red-deep);
-}
-
-.horarios__confesiones--destacada .horarios__schedule-item {
-  border-bottom-color: rgba(201,168,76,0.28);
-}
-
-.horarios__card-header--sub {
-  margin-bottom: 0.75rem;
-}
-
-.horarios__card-header--sub h4 {
-  font-family: var(--font-display);
-  font-size: 1.04rem;
-  color: var(--red-deep);
+/* Horario partido (mañana / tarde): un renglón por tramo */
+.horarios__schedule-time > span {
+  display: block;
+  white-space: nowrap;
 }
 
 .horarios__schedule-item--closed .horarios__schedule-time {
   color: var(--stone);
   font-style: italic;
-}
-
-.horarios__fb-link {
-  color: var(--blue-mid);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.horarios__fb-link:hover {
-  color: var(--blue-deep);
+  font-weight: 400;
 }
 
 .horarios__medio {
@@ -332,89 +274,97 @@
   flex-shrink: 0;
 }
 
-.horarios__radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--red-deep);
-  font-weight: 600;
-  font-style: normal;
-}
-
-.horarios__radio-icon {
-  color: var(--gold-mid);
-  flex-shrink: 0;
-}
-
-/* Variantes enlazadas: mismos estilos, pero se subrayan y clickean */
 .horarios__medio--link {
-  color: inherit;
-  text-decoration: none;
+  color: var(--stone-dark);
+  text-decoration: underline;
+  text-decoration-color: rgba(107,101,96,0.35);
+  text-underline-offset: 3px;
   transition: color 0.15s;
 }
 
 .horarios__medio--link:hover {
   color: var(--red-deep);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
 }
 
-.horarios__radio--link {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.horarios__radio--link:hover {
-  color: var(--red-mid);
-}
-
-/* En la página dedicada /horarios la sección respira más y la letra crece */
-.page-standalone .horarios__dia-nombre {
-  font-size: 1.18rem;
-}
-
-.page-standalone .horarios__hora-num {
-  font-size: 1.32rem;
-}
-
-.page-standalone .horarios__hora-chip--envivo .horarios__hora-num {
-  font-size: 1.45rem;
-}
-
-.page-standalone .horarios__schedule-item {
-  font-size: 1rem;
-}
-
-@media (max-width: 860px) {
-  .horarios__grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .horarios__turno {
-    flex-direction: column;
-    gap: 0.35rem;
+/* ─── Tableta ─── */
+@media (max-width: 980px) {
+  .horarios__fila {
+    grid-template-columns: 140px minmax(0, 1.65fr) minmax(0, 1fr);
+    column-gap: 1rem;
+    padding-inline: 0.75rem;
   }
 
-  .horarios__turno-etiqueta {
-    width: auto;
-  }
-
-  .horarios__hora-chip {
-    padding: 0.4rem 0.8rem;
+  .horarios__hora {
+    min-width: 4.3rem;
+    padding: 0.45rem 0.5rem;
   }
 
   .horarios__hora-num {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
+  }
+}
+
+/* ─── Celular: cada día se apila; Mañana/Tarde pasan junto a sus horas ─── */
+@media (max-width: 720px) {
+  .horarios__servicios {
+    grid-template-columns: 1fr;
   }
 
-  .horarios__hora-chip--envivo .horarios__hora-num,
-  .page-standalone .horarios__hora-num {
-    font-size: 1.35rem;
+  .horarios__fila {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 1.1rem 0.25rem;
   }
 
-  .page-standalone .horarios__hora-chip--envivo .horarios__hora-num {
-    font-size: 1.45rem;
+  .horarios__fila.horarios__fila--cabecera {
+    display: none;
+  }
+
+  .horarios__fila:nth-child(2) {
+    border-top: none;
+    padding-top: 0.25rem;
+  }
+
+  .horarios__fila--domingo {
+    padding-inline: 0.9rem;
+    border-radius: 12px;
+  }
+
+  .horarios__dia {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .horarios__turno {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .horarios__turno-etiqueta {
+    display: block;
+    flex-shrink: 0;
+    width: 4.2rem;
+    padding-top: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  .horarios__schedule-item {
+    gap: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horarios__envivo-dot {
+    animation: none;
   }
 }

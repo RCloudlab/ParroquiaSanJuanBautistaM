@@ -30,12 +30,12 @@ export default function Hero() {
         <p className="hero__eyebrow">Parroquia de</p>
         <h1 className="hero__title">San Juan Bautista</h1>
         <div className="hero__gold-line" />
-        <p className="hero__quote">
-          «Ecce Agnus Dei, qui tollit peccatum mundi»
-          <br />
-          <em>«He aquí el Cordero de Dios, que quita el pecado del mundo»</em>
-          <span className="hero__quote-ref">Jn 1,29</span>
-        </p>
+        {/* Palabras de san Juan Bautista, patrono de la parroquia */}
+        <blockquote className="hero__quote">
+          <p className="hero__quote-texto">«Este es el Cordero de Dios, que quita el pecado del mundo»</p>
+          <p className="hero__quote-latin" lang="la">Ecce Agnus Dei, qui tollit peccatum mundi</p>
+          <cite className="hero__quote-ref">Juan 1, 29</cite>
+        </blockquote>
       </div>
 
       <button className="hero__scroll-hint" onClick={scrollDown} aria-label="Ir a la sección siguiente">

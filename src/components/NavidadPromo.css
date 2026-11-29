@@ -1,0 +1,164 @@
+/* Banner promocional (sección Eventos) hacia /eventos/navidad. Mismo
+   patrón estructural que otros banners de temporada: fondo propio (sin
+   foto), borde dorado, texto escalonado al entrar en pantalla. */
+.navidad-promo {
+  position: relative;
+  display: block;
+  margin-bottom: 2.5rem;
+  padding: 2px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(120deg, rgba(232, 200, 116, 0.4), rgba(46, 79, 143, 0.4));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  color: #eef1fb;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+}
+
+.navidad-promo.reveal--visible:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(232, 200, 116, 0.2);
+}
+
+.navidad-promo__marco {
+  position: relative;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  border-radius: calc(var(--radius-lg) - 2px);
+  overflow: hidden;
+  background: linear-gradient(160deg, #0a0e1f 0%, #0d1326 55%, #141b38 100%);
+}
+
+.navidad-promo__estrellas span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.7);
+  animation: navidad-promo-titilar 3s ease-in-out infinite;
+}
+
+@keyframes navidad-promo-titilar {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 1; }
+}
+
+.navidad-promo__rayos {
+  position: absolute;
+  top: -60%;
+  right: -10%;
+  width: 480px;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg, rgba(232, 200, 116, 0.1) 0deg 4deg, transparent 4deg 14deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 65%);
+  mask: radial-gradient(circle, #000 20%, transparent 65%);
+  pointer-events: none;
+}
+
+.navidad-promo__contenido {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 560px;
+  padding: 2.2rem;
+}
+
+.navidad-promo.reveal--visible .navidad-promo__contenido > * {
+  animation: navidad-promo-sube 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.navidad-promo.reveal--visible .navidad-promo__contenido > :nth-child(1) { animation-delay: 0.1s; }
+.navidad-promo.reveal--visible .navidad-promo__contenido > :nth-child(2) { animation-delay: 0.22s; }
+.navidad-promo.reveal--visible .navidad-promo__contenido > :nth-child(3) { animation-delay: 0.34s; }
+.navidad-promo.reveal--visible .navidad-promo__contenido > :nth-child(4) { animation-delay: 0.46s; }
+
+@keyframes navidad-promo-sube {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.navidad-promo__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 200, 116, 0.35);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8c874;
+}
+
+.navidad-promo__tag-icono {
+  animation: navidad-promo-brillo-icono 2.6s ease-in-out infinite;
+}
+
+@keyframes navidad-promo-brillo-icono {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.2); }
+}
+
+.navidad-promo__titulo {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.2vw, 2rem);
+  line-height: 1.2;
+  background: linear-gradient(90deg, #fff3d4, #e8c874);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.navidad-promo__sub {
+  font-size: 1rem;
+  color: #b7c0dc;
+}
+
+.navidad-promo__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+  padding: 0.6rem 1.3rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #241a06;
+  background: linear-gradient(135deg, #b8944e, #f5dea0 50%, #b8944e);
+}
+
+.navidad-promo__flecha {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navidad-promo:hover .navidad-promo__flecha {
+  transform: translateX(4px);
+}
+
+@media (max-width: 640px) {
+  .navidad-promo__marco {
+    min-height: 0;
+  }
+
+  .navidad-promo__contenido {
+    padding: 1.8rem 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navidad-promo *,
+  .navidad-promo__tag-icono {
+    animation: none !important;
+  }
+
+  .navidad-promo__contenido > * {
+    opacity: 1;
+  }
+}

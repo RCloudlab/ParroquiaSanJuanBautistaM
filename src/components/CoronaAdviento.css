@@ -1,0 +1,210 @@
+/* Corona de Adviento y sus adornos para todo el sitio (CoronaAdviento.tsx) */
+
+/* ─── El dibujo de la corona (lo traza lib/coronaGiratoria.ts) ─── */
+.corona {
+  display: block;
+  width: 100%;
+  /* Reserva el espacio antes de que se dibuje */
+  aspect-ratio: 468 / 396;
+}
+
+/* ─── Corona flotante: botón fijo que abre la reflexión de la semana ─── */
+.corona-flotante {
+  position: fixed;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 940;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+
+/* Mientras dura la entrada a pantalla completa el icono espera; después
+   aparece en su esquina. */
+.corona-flotante {
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.corona-flotante--en-entrada {
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+/* ─── Entrada al sitio: la corona en grande y se enciende la vela ─── */
+.corona-entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  /* Fondo opaco: la página de atrás no debe asomarse entre la corona */
+  background: radial-gradient(ellipse at 50% 42%, #34194f, #10071c);
+  cursor: pointer;
+  animation: corona-entrada 4.2s ease both;
+}
+
+@keyframes corona-entrada {
+  0%   { opacity: 0; }
+  10%  { opacity: 1; }
+  84%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.corona-entrada__contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: corona-entrada-sube 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes corona-entrada-sube {
+  from { opacity: 0; transform: translateY(18px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+.corona-entrada__dibujo {
+  width: min(440px, 80vw);
+  margin-bottom: 1.6rem;
+}
+
+.corona-entrada__semana,
+.corona-entrada__tema {
+  animation: corona-entrada-sube 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.7s both;
+}
+
+.corona-entrada__semana {
+  font-size: clamp(0.78rem, 2vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8c97a;
+}
+
+.corona-entrada__tema {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  color: #fff;
+  animation-delay: 1.9s;
+}
+
+/* La pura corona, sin fondo ni marco: el dibujo es el botón. */
+.corona-flotante__boton {
+  display: block;
+  width: 132px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.corona-flotante__boton:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.corona-flotante__boton:focus-visible,
+.corona-flotante__cerrar:focus-visible {
+  outline: 2px solid var(--gold-mid);
+  outline-offset: 3px;
+}
+
+.corona-flotante__panel {
+  position: relative;
+  width: min(290px, calc(100vw - 2.2rem));
+  max-height: calc(100svh - 190px);
+  overflow-y: auto;
+  padding: 1.4rem 1.4rem 1.2rem;
+  border-radius: 18px;
+  border: 1px solid rgba(232, 201, 122, 0.5);
+  background: linear-gradient(170deg, #34194f, #1f0f33);
+  color: #efe6f7;
+  text-align: center;
+  box-shadow: 0 22px 50px rgba(20, 8, 36, 0.6);
+  animation: corona-panel 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes corona-panel {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.corona-flotante__cerrar {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  cursor: pointer;
+}
+
+.corona-flotante__dibujo {
+  width: 170px;
+  margin: 0.4rem auto 0.6rem;
+}
+
+.corona-flotante__semana {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e8c97a;
+}
+
+.corona-flotante__tema {
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+.corona-flotante__cita {
+  margin: 0.9rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(232, 201, 122, 0.3);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #fff;
+}
+
+.corona-flotante__cita cite {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e8c97a;
+}
+
+.corona-flotante__enlace { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; margin-top: 1rem; color: #f5dc9e; font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .corona-flotante {
+    right: 0.7rem;
+    bottom: 0.7rem;
+  }
+
+  .corona-flotante__boton {
+    width: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corona-flotante__panel {
+    animation: none;
+  }
+}

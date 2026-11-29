@@ -1,0 +1,40 @@
+/* Cita bíblica de sección (ver CitaBiblica.tsx) */
+.cita-biblica {
+  max-width: 620px;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.cita-biblica__texto {
+  font-family: var(--font-body);
+  font-size: clamp(1.12rem, 2.2vw, 1.32rem);
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--stone-dark);
+  text-wrap: balance;
+}
+
+/* Referencia: versalitas doradas con un filete a cada lado */
+.cita-biblica__ref {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.cita-biblica__ref::before,
+.cita-biblica__ref::after {
+  content: '';
+  width: 34px;
+  height: 1px;
+  background: var(--gold-mid);
+  opacity: 0.7;
+}

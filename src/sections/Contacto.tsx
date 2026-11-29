@@ -44,7 +44,10 @@ interface FormData {
 
 type Estado = 'idle' | 'enviando' | 'ok' | 'error';
 
-export default function Contacto() {
+// comoPagina: en /contacto el título es el encabezado principal (h1); en
+// el inicio, donde ya hay un h1, queda como h2.
+export default function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
+  const Titulo = comoPagina ? 'h1' : 'h2';
   const [form, setForm] = useState<FormData>({ nombre: '', email: '', asunto: '', mensaje: '' });
   const [estado, setEstado] = useState<Estado>('idle');
 
@@ -77,7 +80,7 @@ export default function Contacto() {
   return (
     <section id="contacto" className="contacto">
       <div className="section-container">
-        <h2 className="section-title">Ubicación y Contacto</h2>
+        <Titulo className="section-title">Ubicación y Contacto</Titulo>
         <div className="gold-divider" />
         <p className="section-subtitle">
           Estamos aquí para servirte. No dudes en contactarnos

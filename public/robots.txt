@@ -1,4 +1,7 @@
+# Todo el sitio público puede rastrearse, también por asistentes de IA
+# (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, etc.).
 User-agent: *
 Allow: /
+Disallow: /admin
 
 Sitemap: https://sanjuanmaravatio.org/sitemap.xml
