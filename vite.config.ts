@@ -5,6 +5,9 @@ import react from '@vitejs/plugin-react'
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   build: {
+    // El manifest le dice a scripts/prerender.mjs qué archivos de CSS y
+    // JavaScript corresponden a cada página, para enlazarlos en su HTML.
+    manifest: !isSsrBuild,
     rollupOptions: {
       output: {
         // En el build de prerenderizado (--ssr) las dependencias quedan

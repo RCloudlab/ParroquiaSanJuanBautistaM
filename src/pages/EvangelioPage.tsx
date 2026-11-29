@@ -6,7 +6,7 @@ import Seo from '../components/Seo';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import EvangelioLectura from '../components/EvangelioLectura';
 import type { EvangelioRow } from '../lib/database.types';
-import { obtenerEvangelioDeHoy } from '../admin/evangelio/evangelioApi';
+import { obtenerEvangelioDeHoy } from '../lib/contenidoPublico';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import './EvangelioPage.css';
 

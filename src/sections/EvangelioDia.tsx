@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpenText, ArrowRight, Headphones, ExternalLink, Loader2 } from 'lucide-react';
 import type { EvangelioRow } from '../lib/database.types';
-import { obtenerEvangelioDeHoy } from '../admin/evangelio/evangelioApi';
+import { obtenerEvangelioDeHoy } from '../lib/contenidoPublico';
 import { fechaLargaEvangelio } from '../components/evangelioFormato';
 import CitaBiblica from '../components/CitaBiblica';
 import './EvangelioDia.css';

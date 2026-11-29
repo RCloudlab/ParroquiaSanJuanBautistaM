@@ -14,7 +14,7 @@
 //
 // Uso: lo ejecuta `npm run build` (ver package.json).
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -22,7 +22,7 @@ const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(RAIZ, 'dist');
 const SITIO = 'https://sanjuanmaravatio.org';
 
-const { render, RUTAS, RUTA_404 } = await import(
+const { render, RUTAS, RUTA_404, archivosDeRuta } = await import(
   pathToFileURL(path.join(RAIZ, 'dist-ssr', 'entry-server.js')).href
 );
 
@@ -48,11 +48,46 @@ function separar(html) {
   return { cabecera: cabecera.join('\n    '), cuerpo: resto };
 }
 
+// Cada página se descarga bajo demanda (code splitting), así que su CSS y
+// su JavaScript no van en el bundle principal. Aquí se enlazan en el HTML de
+// la página: el CSS para que el contenido prerenderizado se vea con estilos
+// desde el primer momento, y el JavaScript (modulepreload) para que baje en
+// paralelo con el bundle principal en vez de esperar a que este se ejecute.
+const manifest = JSON.parse(await readFile(path.join(DIST, '.vite', 'manifest.json'), 'utf8'));
+const entrada = Object.values(manifest).find(m => m.isEntry);
+const yaEnPlantilla = new Set();
+(function marcar(m) {
+  if (yaEnPlantilla.has(m.file)) return;
+  yaEnPlantilla.add(m.file);
+  (m.css ?? []).forEach(c => yaEnPlantilla.add(c));
+  (m.imports ?? []).forEach(i => marcar(manifest[i]));
+})(entrada);
+
+function enlacesDePagina(ruta) {
+  const css = new Set();
+  const js = new Set();
+  const visitar = clave => {
+    const m = manifest[clave];
+    if (!m) throw new Error(`${clave} no está en el manifest de Vite (¿cambió de lugar la página?)`);
+    if (js.has(m.file) || yaEnPlantilla.has(m.file)) return;
+    js.add(m.file);
+    (m.css ?? []).forEach(c => { if (!yaEnPlantilla.has(c)) css.add(c); });
+    (m.imports ?? []).forEach(visitar);
+  };
+  archivosDeRuta(ruta).forEach(visitar);
+  return [
+    ...[...css].map(c => `<link rel="stylesheet" crossorigin href="/${c}">`),
+    ...[...js].map(j => `<link rel="modulepreload" crossorigin href="/${j}">`),
+  ].join('\n    ');
+}
+
 async function pagina(ruta) {
   const { cabecera, cuerpo } = separar(await render(ruta));
   if (!cabecera.includes('<title')) throw new Error(`La ruta ${ruta} no declara <title> (falta <Seo />)`);
+  const enlaces = enlacesDePagina(ruta);
   return plantilla
     .replace(BLOQUE_SEO, cabecera)
+    .replace('</head>', enlaces ? `  ${enlaces}\n  </head>` : '</head>')
     .replace('<div id="root"></div>', `<div id="root">${cuerpo}</div>`);
 }
 
@@ -80,6 +115,9 @@ for (const { ruta } of RUTAS) {
 
 await writeFile(path.join(DIST, '404.html'), await pagina(RUTA_404));
 console.log('✔ 404.html');
+
+// El manifest solo hacía falta para compilar: no se publica.
+await rm(path.join(DIST, '.vite'), { recursive: true, force: true });
 
 const hoy = new Date().toISOString().slice(0, 10);
 const urls = RUTAS.map(({ ruta, prioridad }) =>

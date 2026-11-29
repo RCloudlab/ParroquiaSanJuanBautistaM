@@ -13,20 +13,7 @@ import Galeria from './sections/Galeria';
 import VaticanNews from './sections/VaticanNews';
 import VirgenDolores from './sections/VirgenDolores';
 import Contacto from './sections/Contacto';
-import SacramentosLayout from './pages/SacramentosLayout';
-import Sacramento from './pages/Sacramento';
-import Historia from './pages/Historia';
-import GaleriaPage from './pages/GaleriaPage';
-import VirgenDoloresPage from './pages/VirgenDoloresPage';
-import HorariosPage from './pages/HorariosPage';
-import EvangelioPage from './pages/EvangelioPage';
-import EventosPage from './pages/EventosPage';
-import NavidadPage from './pages/NavidadPage';
-import NavidadVirtual from './pages/NavidadVirtual';
-import AdvientoPage from './pages/AdvientoPage';
 import NoEncontrada from './pages/NoEncontrada';
-import ContactoPage from './pages/ContactoPage';
-import CapillasPage from './pages/CapillasPage';
 import { REQUISITOS } from './data/requisitos';
 import { useRevealOnScroll } from './hooks/useRevealOnScroll';
 import Seo from './components/Seo';
@@ -34,14 +21,75 @@ import { Nieve } from './components/AdornosNavidad';
 import { CoronaFlotante } from './components/CoronaAdviento';
 import PuertaNavidad from './components/PuertaNavidad';
 import { temporadaActual } from './lib/temporada';
+import { paginaDiferida, type PaginaDiferida } from './lib/paginaDiferida';
 import { Analytics } from '@vercel/analytics/react';
 
-// La sección del rosario se carga bajo demanda (code splitting): sus textos
-// y componentes no pesan en el bundle inicial de quien solo visita el home.
-const RosarioPage = lazy(() => import('./pages/RosarioPage'));
-const RosarioGuiado = lazy(() => import('./pages/RosarioGuiado'));
-const RosarioContador = lazy(() => import('./pages/RosarioContador'));
-const RosarioLibro = lazy(() => import('./pages/RosarioLibro'));
+// Cada página se descarga bajo demanda (code splitting): quien entra al
+// Home no baja el código ni los estilos de Navidad, Capillas, el Rosario,
+// etc. El Home sí va en el bundle principal por ser la entrada más común.
+// Ver lib/paginaDiferida.tsx y `precargarRuta` más abajo.
+const Historia = paginaDiferida(() => import('./pages/Historia'), 'src/pages/Historia.tsx');
+const GaleriaPage = paginaDiferida(() => import('./pages/GaleriaPage'), 'src/pages/GaleriaPage.tsx');
+const VirgenDoloresPage = paginaDiferida(() => import('./pages/VirgenDoloresPage'), 'src/pages/VirgenDoloresPage.tsx');
+const HorariosPage = paginaDiferida(() => import('./pages/HorariosPage'), 'src/pages/HorariosPage.tsx');
+const EvangelioPage = paginaDiferida(() => import('./pages/EvangelioPage'), 'src/pages/EvangelioPage.tsx');
+const EventosPage = paginaDiferida(() => import('./pages/EventosPage'), 'src/pages/EventosPage.tsx');
+const NavidadPage = paginaDiferida(() => import('./pages/NavidadPage'), 'src/pages/NavidadPage.tsx');
+const NavidadVirtual = paginaDiferida(() => import('./pages/NavidadVirtual'), 'src/pages/NavidadVirtual.tsx');
+const AdvientoPage = paginaDiferida(() => import('./pages/AdvientoPage'), 'src/pages/AdvientoPage.tsx');
+const ContactoPage = paginaDiferida(() => import('./pages/ContactoPage'), 'src/pages/ContactoPage.tsx');
+const CapillasPage = paginaDiferida(() => import('./pages/CapillasPage'), 'src/pages/CapillasPage.tsx');
+const SacramentosLayout = paginaDiferida(() => import('./pages/SacramentosLayout'), 'src/pages/SacramentosLayout.tsx');
+const Sacramento = paginaDiferida(() => import('./pages/Sacramento'), 'src/pages/Sacramento.tsx');
+const RosarioPage = paginaDiferida(() => import('./pages/RosarioPage'), 'src/pages/RosarioPage.tsx');
+const RosarioGuiado = paginaDiferida(() => import('./pages/RosarioGuiado'), 'src/pages/RosarioGuiado.tsx');
+const RosarioContador = paginaDiferida(() => import('./pages/RosarioContador'), 'src/pages/RosarioContador.tsx');
+const RosarioLibro = paginaDiferida(() => import('./pages/RosarioLibro'), 'src/pages/RosarioLibro.tsx');
+
+const PAGINAS_POR_RUTA: Record<string, PaginaDiferida[]> = {
+  '/historia': [Historia],
+  '/horarios': [HorariosPage],
+  '/evangelio': [EvangelioPage],
+  '/virgen-de-los-dolores': [VirgenDoloresPage],
+  '/eventos': [EventosPage],
+  '/eventos/navidad': [NavidadPage],
+  '/eventos/navidad/virtual': [NavidadVirtual],
+  '/eventos/adviento': [AdvientoPage],
+  '/galeria': [GaleriaPage],
+  '/contacto': [ContactoPage],
+  '/capillas': [CapillasPage],
+  '/rosario': [RosarioPage],
+  '/rosario/guiado': [RosarioGuiado],
+  '/rosario/contador': [RosarioContador],
+  '/rosario/libro': [RosarioLibro],
+};
+
+function paginasDeRuta(pathname: string): PaginaDiferida[] {
+  const ruta = pathname.replace(/\/+$/, '') || '/';
+  return ruta.startsWith('/sacramentos')
+    ? [SacramentosLayout, Sacramento]
+    : PAGINAS_POR_RUTA[ruta] ?? [];
+}
+
+/**
+ * Descarga el código de la página de `pathname` antes de montar React
+ * (lo usa main.tsx), para que el HTML prerenderizado no parpadee. Si la
+ * descarga falla no se interrumpe nada: React la reintenta al dibujar.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function precargarRuta(pathname: string): Promise<unknown> {
+  return Promise.all(paginasDeRuta(pathname).map(p => p.precargar())).catch(() => {});
+}
+
+/**
+ * Archivos fuente de las páginas de `pathname`. Lo usa el prerenderizado
+ * para enlazar en el HTML de cada página su CSS y su JavaScript: sin eso el
+ * contenido prerenderizado se vería sin estilos hasta que cargara el código.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function archivosDeRuta(pathname: string): string[] {
+  return paginasDeRuta(pathname).map(p => p.archivo);
+}
 
 // El panel /admin (Supabase, formularios, sidebar) es código que solo el
 // administrador visita; separado del bundle principal para no pesarle al

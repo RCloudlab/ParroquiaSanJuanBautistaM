@@ -1,6 +1,6 @@
 import { prerender } from 'react-dom/static';
 import { StaticRouter } from 'react-router-dom';
-import App from './App';
+import App, { archivosDeRuta } from './App';
 import { REQUISITOS } from './data/requisitos';
 
 // Entrada de prerenderizado (solo se usa al compilar, ver
@@ -16,6 +16,8 @@ export async function render(url: string): Promise<string> {
   );
   return new Response(prelude).text();
 }
+
+export { archivosDeRuta };
 
 /** Ruta que no existe: se usa para generar la página 404. */
 export const RUTA_404 = '/pagina-no-encontrada';

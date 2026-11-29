@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Loader2 } from 'lucide-react';
 import type { EventoRow } from '../lib/database.types';
-import { listarEventosPublicados } from '../admin/eventos/eventosApi';
+import { listarEventosPublicados } from '../lib/contenidoPublico';
 import EventoCard from '../components/EventoCard';
 import EventoModal from '../components/EventoModal';
 import EventosCarrusel from './EventosCarrusel';
