@@ -242,7 +242,12 @@ body:has(.navidad-virtual) .espera-flotante {
 /* En pantallas altas, la estrella y el texto bajan para quedar centrados. */
 .navidad-virtual--plano .navidad-virtual__estrella,
 .navidad-virtual--plano .navidad-virtual__mensaje {
-  translate: 0 calc(var(--extra) * 0.45 * var(--u));
+  translate: 0 calc(var(--extra) * 0.28 * var(--u));
+}
+
+/* …y la letra crece con el alto que sobra (--k: 1 en 4:5, ~1.6 en celular). */
+.navidad-virtual--plano .navidad-virtual__tarjeta {
+  --k: calc(1 + var(--extra) / 1600);
 }
 
 .navidad-virtual--plano .navidad-virtual__escena::before,
@@ -278,9 +283,18 @@ body:has(.navidad-virtual) .espera-flotante {
   top: calc(760 * var(--u));
 }
 
-.navidad-virtual--plano .navidad-virtual__mensaje h1 { font-size: calc(92 * var(--u)); }
-.navidad-virtual--plano .navidad-virtual__firma { font-size: calc(42 * var(--u)); }
-.navidad-virtual--plano .navidad-virtual__oracion { font-size: calc(34 * var(--u)); line-height: calc(40 * var(--u)); font-style: italic; }
+.navidad-virtual--plano .navidad-virtual__etiqueta { font-size: calc(24 * var(--k) * var(--u)); }
+.navidad-virtual--plano .navidad-virtual__mensaje h1 { font-size: calc(90 * var(--k) * var(--u)); }
+.navidad-virtual--plano .navidad-virtual__firma { font-size: calc(42 * var(--k) * var(--u)); text-wrap: balance; }
+.navidad-virtual--plano .navidad-virtual__linea { margin-top: calc(14 * var(--k) * var(--u)); }
+.navidad-virtual--plano .navidad-virtual__oracion {
+  margin-top: calc(18 * var(--k) * var(--u));
+  font-size: calc(34 * var(--k) * var(--u));
+  line-height: calc(44 * var(--k) * var(--u));
+  font-style: italic;
+  text-wrap: balance;
+}
+.navidad-virtual--plano .navidad-virtual__mensaje cite { margin-top: calc(8 * var(--k) * var(--u)); font-size: calc(21 * var(--k) * var(--u)); }
 .navidad-virtual--plano .navidad-virtual__logo { bottom: calc(66 * var(--u)); }
 
 /* Letra «bordada» de los diseños tejidos */
