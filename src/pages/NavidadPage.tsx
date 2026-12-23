@@ -8,7 +8,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Seo from '../components/Seo';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
-import { DISENOS_EDITOR, ENLACE, ENLACE_CORTO, MENSAJES, enlaceTarjetaVirtual } from '../data/tarjetaNavidad';
+import { DISENOS_EDITOR, ENLACE, ENLACE_CORTO, MENSAJES, enlaceTarjetaVirtual, vistaDeDiseno } from '../data/tarjetaNavidad';
 import { ALTO, ANCHO, POSICION_INICIAL, cargarFuentes, dibujarTarjeta, marcoFoto, type Encuadre, type PosicionTarjeta } from '../lib/tarjetaCanvas';
 import './NavidadPage.css';
 
@@ -210,7 +210,15 @@ export default function NavidadPage() {
   }, [apellido, mensaje, diseno, foto, ilustracion, encuadre, posicion]);
 
   const enlaceVirtual = enlaceTarjetaVirtual(apellido, mensajeId, disenoId);
-  const textoInvitacion = `¡Feliz Navidad${apellido.trim() ? ` de parte de la familia ${apellido.trim()}` : ''}!\n\n${mensaje.texto}${mensaje.cita ? ` (${mensaje.cita})` : ''}\n\nMira nuestra tarjeta virtual: ${enlaceVirtual}`;
+  const saludo = mensaje.id === 'ano-nuevo' ? 'Un abrazo hasta tu hogar' : '¡Feliz Navidad!';
+  const firma = apellido.trim() ? `Con cariño,\nFamilia ${apellido.trim()}` : 'Con todo mi cariño';
+  const invitacion = '💌 Abre tu tarjeta de Navidad';
+  const textoInvitacion = [
+    `🎄 *${saludo}* ✨`,
+    mensaje.cita ? `«${mensaje.texto}»\n_${mensaje.cita}_` : mensaje.texto,
+    `${firma} ❤️`,
+    `${invitacion}\n${enlaceVirtual}`,
+  ].join('\n\n');
   const enlaceWhatsApp = `https://wa.me/?text=${encodeURIComponent(textoInvitacion)}`;
 
   const guardarArchivo = (archivo: File) => {
@@ -444,7 +452,7 @@ export default function NavidadPage() {
                       type="text"
                       value={apellido}
                       onChange={e => setApellido(e.target.value)}
-                      placeholder="Vega Espinoza"
+                      placeholder="Tu apellido"
                       maxLength={36}
                       autoComplete="family-name"
                       enterKeyHint="next"
@@ -526,13 +534,19 @@ export default function NavidadPage() {
                     <Download size={20} /> Guardar la imagen
                   </button>
                   <a className="nav__btn nav__btn--whatsapp nav__btn--grande" href={enlaceWhatsApp} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle size={20} /> Enviar solo el mensaje por WhatsApp
+                    <MessageCircle size={20} /> Enviar mensaje y enlace por WhatsApp
                   </a>
                   <p className="nav__aviso" role="status" aria-live="polite">{aviso}</p>
                   <details className="nav__detalles nav__detalles--invitacion">
                     <summary><Copy size={17} /> Ver el mensaje que se envía</summary>
                     <div className="nav__invitacion">
-                      <p>{textoInvitacion}</p>
+                      <div className="nav__mensaje-chat">
+                        <img src={vistaDeDiseno(disenoId)} alt="Vista previa del enlace a la tarjeta navideña" />
+                        <p>🎄 <strong>{saludo}</strong> ✨</p>
+                        <p>{mensaje.cita ? <>«{mensaje.texto}»<br /><em>{mensaje.cita}</em></> : mensaje.texto}</p>
+                        <p>{firma} ❤️</p>
+                        <p>{invitacion}<br /><a href={enlaceVirtual} target="_blank" rel="noopener noreferrer">{enlaceVirtual}</a></p>
+                      </div>
                       <p className="nav__invitacion-ayuda">WhatsApp prepara el texto y el enlace. Para enviar también tu foto, usa «Compartir mi tarjeta» en tu teléfono o adjunta la imagen guardada.</p>
                       <button type="button" className="nav__btn nav__btn--contorno" onClick={copiarInvitacion}>
                         <Copy size={16} /> Copiar invitación

@@ -20,7 +20,8 @@ import Seo from './components/Seo';
 import { Nieve } from './components/AdornosNavidad';
 import { CoronaFlotante } from './components/CoronaAdviento';
 import PuertaNavidad from './components/PuertaNavidad';
-import { temporadaActual } from './lib/temporada';
+import EsperaNacimiento from './components/EsperaNacimiento';
+import { esperaNacimiento, temporadaActual } from './lib/temporada';
 import { paginaDiferida, type PaginaDiferida } from './lib/paginaDiferida';
 import { Analytics } from '@vercel/analytics/react';
 
@@ -66,9 +67,10 @@ const PAGINAS_POR_RUTA: Record<string, PaginaDiferida[]> = {
 
 function paginasDeRuta(pathname: string): PaginaDiferida[] {
   const ruta = pathname.replace(/\/+$/, '') || '/';
-  return ruta.startsWith('/sacramentos')
-    ? [SacramentosLayout, Sacramento]
-    : PAGINAS_POR_RUTA[ruta] ?? [];
+  if (ruta.startsWith('/sacramentos')) return [SacramentosLayout, Sacramento];
+  // /eventos/navidad/virtual/<diseño>: la tarjeta de cada diseño
+  if (ruta.startsWith('/eventos/navidad/virtual/')) return [NavidadVirtual];
+  return PAGINAS_POR_RUTA[ruta] ?? [];
 }
 
 /**
@@ -132,8 +134,18 @@ function AdornosTemporada() {
     document.documentElement.classList.toggle('temporada-adviento', tipo === 'adviento');
     document.documentElement.classList.toggle('temporada-navidad', tipo === 'navidad');
   }, [tipo]);
+  // 23 y 24 de diciembre: en vez de la corona, «En espera del Nacimiento».
+  // No se muestra a quien llega por un enlace de invitación (tarjeta virtual).
+  const espera = temporada && fecha ? esperaNacimiento(fecha) : null;
+  if (espera) {
+    return (
+      <>
+        <EsperaNacimiento nochebuena={espera === 'nochebuena'} invitacion={pathname.startsWith('/eventos/navidad/virtual')} />
+        {temporada?.tipo === 'navidad' && <Nieve />}
+      </>
+    );
+  }
   if (temporada?.tipo === 'adviento') return <CoronaFlotante velas={temporada.velas} dias={dias} />;
-  if (temporada?.tipo === 'navidad' && fecha?.getMonth() === 11 && fecha.getDate() === 24) return <><CoronaFlotante velas={4} dias={24} /><Nieve /></>;
   if (temporada?.tipo === 'navidad') return <Nieve />;
   return null;
 }
@@ -212,6 +224,7 @@ export default function App() {
       <Route path="/eventos" element={<EventosPage />} />
       <Route path="/eventos/navidad" element={<PuertaNavidad><NavidadPage /></PuertaNavidad>} />
       <Route path="/eventos/navidad/virtual" element={<PuertaNavidad><NavidadVirtual /></PuertaNavidad>} />
+      <Route path="/eventos/navidad/virtual/:diseno" element={<PuertaNavidad><NavidadVirtual /></PuertaNavidad>} />
       <Route path="/eventos/adviento" element={<AdvientoPage />} />
       <Route path="/galeria" element={<GaleriaPage />} />
       <Route path="/contacto" element={<ContactoPage />} />

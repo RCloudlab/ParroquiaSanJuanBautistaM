@@ -665,6 +665,28 @@
   white-space: pre-line;
 }
 
+.nav__mensaje-chat {
+  min-width: 0;
+  max-width: 25rem;
+  padding: 0.5rem;
+  background: #dff7dc;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.nav__mensaje-chat img {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+}
+
+.nav__mensaje-chat p {
+  color: #142c26;
+  margin: 0.65rem 0.45rem;
+  line-height: 1.4;
+}
+
+.nav__mensaje-chat a { color: #075e82; text-decoration: underline; }
+
 .nav__invitacion .nav__invitacion-ayuda {
   color: var(--nv-muted);
   font-size: 0.9rem;

@@ -2,6 +2,7 @@ import { prerender } from 'react-dom/static';
 import { StaticRouter } from 'react-router-dom';
 import App, { archivosDeRuta } from './App';
 import { REQUISITOS } from './data/requisitos';
+import { DISENOS } from './data/tarjetaNavidad';
 
 // Entrada de prerenderizado (solo se usa al compilar, ver
 // scripts/prerender.mjs): convierte una ruta en su HTML, para que Google y
@@ -18,6 +19,10 @@ export async function render(url: string): Promise<string> {
 }
 
 export { archivosDeRuta };
+
+/** Tarjetas virtuales de Navidad: una página por diseño, para que la vista
+ *  previa del enlace muestre la escena elegida. No entran al sitemap. */
+export const RUTAS_TARJETAS = DISENOS.map(d => `/eventos/navidad/virtual/${d.id}`);
 
 /** Ruta que no existe: se usa para generar la página 404. */
 export const RUTA_404 = '/pagina-no-encontrada';

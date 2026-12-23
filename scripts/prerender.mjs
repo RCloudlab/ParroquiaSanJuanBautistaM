@@ -22,7 +22,7 @@ const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(RAIZ, 'dist');
 const SITIO = 'https://sanjuanmaravatio.org';
 
-const { render, RUTAS, RUTA_404, archivosDeRuta } = await import(
+const { render, RUTAS, RUTAS_TARJETAS, RUTA_404, archivosDeRuta } = await import(
   pathToFileURL(path.join(RAIZ, 'dist-ssr', 'entry-server.js')).href
 );
 
@@ -99,6 +99,9 @@ const sinRewrite = RUTAS.map(r => r.ruta).filter(r => r !== '/' && !conRewrite.h
 if (sinRewrite.length) {
   throw new Error(`Faltan rewrites en vercel.json para: ${sinRewrite.join(', ')}`);
 }
+if (!conRewrite.has('/eventos/navidad/virtual/:diseno')) {
+  throw new Error('Falta en vercel.json el rewrite de /eventos/navidad/virtual/:diseno');
+}
 
 // Cascarón para /admin, guardado ANTES de sobrescribir index.html.
 await writeFile(
@@ -112,6 +115,15 @@ for (const { ruta } of RUTAS) {
   await writeFile(destino, await pagina(ruta));
   console.log(`✔ ${ruta}`);
 }
+
+// Tarjetas virtuales: una página por diseño, para que la vista previa del
+// enlace (og:image) muestre la escena de ese diseño. No van al sitemap.
+for (const ruta of RUTAS_TARJETAS) {
+  const destino = path.join(DIST, ruta, 'index.html');
+  await mkdir(path.dirname(destino), { recursive: true });
+  await writeFile(destino, await pagina(ruta));
+}
+console.log(`✔ /eventos/navidad/virtual/<diseño> (${RUTAS_TARJETAS.length} tarjetas)`);
 
 await writeFile(path.join(DIST, '404.html'), await pagina(RUTA_404));
 console.log('✔ 404.html');

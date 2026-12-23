@@ -351,7 +351,7 @@ function ajustarOracion(
 function dibujarTextoSuperior(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
   const { diseno: d, mensaje } = datos;
   const cx = ANCHO / 2;
-  const bordado = d.id === 'bordado';
+  const bordado = d.bordado;
   const hilo = (color: string) => {
     if (!bordado) return color;
     const muestra = document.createElement('canvas');

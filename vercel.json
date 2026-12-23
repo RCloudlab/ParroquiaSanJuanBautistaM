@@ -20,6 +20,7 @@
     { "source": "/eventos", "destination": "/eventos/index.html" },
     { "source": "/eventos/navidad", "destination": "/eventos/navidad/index.html" },
     { "source": "/eventos/navidad/virtual", "destination": "/eventos/navidad/virtual/index.html" },
+    { "source": "/eventos/navidad/virtual/:diseno", "destination": "/eventos/navidad/virtual/:diseno/index.html" },
     { "source": "/eventos/adviento", "destination": "/eventos/adviento/index.html" },
     { "source": "/evangelio", "destination": "/evangelio/index.html" },
     { "source": "/rosario", "destination": "/rosario/index.html" },

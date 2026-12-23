@@ -7,13 +7,18 @@ export const ENLACE_CORTO = 'sanjuanmaravatio.org/eventos/navidad';
 export const ENLACE = `https://${ENLACE_CORTO}`;
 export const ENLACE_VIRTUAL = `${ENLACE}/virtual`;
 
-/** El fragmento viaja con el enlace, pero no se envía al servidor. */
+/** Vista previa del enlace (WhatsApp, Facebook) con la escena de cada diseño.
+ *  Las genera scripts/crear-vista-whatsapp.mjs. */
+export const vistaDeDiseno = (disenoId: string) => `/navidad/vistas/${disenoId}.jpg`;
+
+/** El diseño va en la dirección (/virtual/<diseño>) para que la vista previa
+ *  del enlace muestre esa misma escena. El apellido y la oración viajan en el
+ *  fragmento, que no se envía al servidor. */
 export function enlaceTarjetaVirtual(apellido: string, mensajeId: string, disenoId: string) {
   const datos = new URLSearchParams();
   if (apellido.trim()) datos.set('familia', apellido.trim().slice(0, 36));
   datos.set('oracion', mensajeId);
-  datos.set('diseno', disenoId);
-  return `${ENLACE_VIRTUAL}#${datos.toString()}`;
+  return `${ENLACE_VIRTUAL}/${disenoId}#${datos.toString()}`;
 }
 
 export type AdornoTarjeta = 'estrellas' | 'nochebuenas' | 'nieve' | 'acebo';
@@ -33,13 +38,16 @@ export interface DisenoTarjeta {
   /** Zona reservada para el texto en la ilustración. */
   disposicion?: 'superior' | 'inferior';
   fotoIzquierda?: boolean;
+  bordado?: boolean;
 }
 
 export const DISENOS: DisenoTarjeta[] = [
   { id: 'barro-familia', nombre: 'Familia de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro-familia.webp', disposicion: 'superior', fotoIzquierda: true },
   { id: 'luna', nombre: 'Luna de oro', fondo: ['#330326', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/luna.webp', disposicion: 'superior', fotoIzquierda: true },
   { id: 'talavera', nombre: 'Belén de talavera', fondo: ['#fff8e6', '#fff8e6'], acento: '#164989', texto: '#112c59', suave: '#385372', adorno: 'estrellas', ilustracion: '/navidad/talavera.webp', disposicion: 'superior', fotoIzquierda: true },
-  { id: 'bordado', nombre: 'Navidad bordada', fondo: ['#053638', '#053638'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/bordado.webp', disposicion: 'superior', fotoIzquierda: true },
+  { id: 'bordado', nombre: 'Navidad bordada', fondo: ['#053638', '#053638'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/bordado.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true },
+  { id: 'crochet', nombre: 'Navidad a crochet', fondo: ['#490814', '#490814'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/crochet.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true },
+  { id: 'fieltro', nombre: 'Esfera de Navidad', fondo: ['#071329', '#071329'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/fieltro.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true },
   { id: 'barro', nombre: 'Nacimiento de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro.webp' },
   { id: 'oro', nombre: 'Trazos de oro', fondo: ['#43062d', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/oro.webp' },
   { id: 'belen-ilustrado', nombre: 'Belén bajo la estrella', fondo: ['#0c2a64', '#081d46'], acento: '#f3ce77', texto: '#ffffff', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/belen-azul.webp' },
