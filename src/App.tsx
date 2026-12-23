@@ -20,7 +20,6 @@ import Seo from './components/Seo';
 import { Nieve } from './components/AdornosNavidad';
 import { CoronaFlotante } from './components/CoronaAdviento';
 import PuertaNavidad from './components/PuertaNavidad';
-import EsperaNacimiento from './components/EsperaNacimiento';
 import { esperaNacimiento, temporadaActual } from './lib/temporada';
 import { paginaDiferida, type PaginaDiferida } from './lib/paginaDiferida';
 import { Analytics } from '@vercel/analytics/react';
@@ -134,17 +133,9 @@ function AdornosTemporada() {
     document.documentElement.classList.toggle('temporada-adviento', tipo === 'adviento');
     document.documentElement.classList.toggle('temporada-navidad', tipo === 'navidad');
   }, [tipo]);
-  // 23 y 24 de diciembre: en vez de la corona, «En espera del Nacimiento».
-  // No se muestra a quien llega por un enlace de invitación (tarjeta virtual).
+  // 23 y 24 de diciembre ya no se muestra la corona de Adviento.
   const espera = temporada && fecha ? esperaNacimiento(fecha) : null;
-  if (espera) {
-    return (
-      <>
-        <EsperaNacimiento nochebuena={espera === 'nochebuena'} invitacion={pathname.startsWith('/eventos/navidad/virtual')} />
-        {temporada?.tipo === 'navidad' && <Nieve />}
-      </>
-    );
-  }
+  if (espera) return temporada?.tipo === 'navidad' ? <Nieve /> : null;
   if (temporada?.tipo === 'adviento') return <CoronaFlotante velas={temporada.velas} dias={dias} />;
   if (temporada?.tipo === 'navidad') return <Nieve />;
   return null;

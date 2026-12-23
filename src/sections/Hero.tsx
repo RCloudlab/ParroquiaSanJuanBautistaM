@@ -4,9 +4,9 @@ import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Sparkles, Star } fr
 import { tarjetasAbiertas } from '../lib/temporada';
 import './Hero.css';
 
-// Cada cuánto pasa sola la lámina (ms). Se detiene en cuanto la persona
-// elige una lámina por su cuenta, y mientras tiene el cursor encima.
-const PAUSA = 8000;
+// Cuánto dura cada lámina (ms) antes de pasar sola a la siguiente. Con el
+// cursor encima no pasa; al elegir una lámina a mano la cuenta empieza de cero.
+const DURACION = 8000;
 
 // Tarjetas de muestra de la lámina navideña (ya con su texto, 440 px).
 const MUESTRAS = ['fieltro', 'abrazo', 'belen-cielo'];
@@ -17,23 +17,17 @@ export default function Hero() {
   const [conTarjetas] = useState(() => tarjetasAbiertas());
   const total = conTarjetas ? 2 : 1;
   const [lamina, setLamina] = useState(0);
-  const [automatico, setAutomatico] = useState(true);
   const [detenido, setDetenido] = useState(false);
   const toque = useRef<number | null>(null);
 
   useEffect(() => {
-    if (total < 2 || !automatico || detenido) return;
+    if (total < 2 || detenido) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const reloj = window.setInterval(() => {
-      if (!document.hidden) setLamina(l => (l + 1) % total);
-    }, PAUSA);
-    return () => window.clearInterval(reloj);
-  }, [total, automatico, detenido]);
+    const reloj = window.setTimeout(() => setLamina(l => (l + 1) % total), DURACION);
+    return () => window.clearTimeout(reloj);
+  }, [total, detenido, lamina]);
 
-  const ir = (n: number) => {
-    setAutomatico(false);
-    setLamina((n + total) % total);
-  };
+  const ir = (n: number) => setLamina((n + total) % total);
 
   const alTocar = (e: TouchEvent) => { toque.current = e.touches[0].clientX; };
   const alSoltar = (e: TouchEvent) => {

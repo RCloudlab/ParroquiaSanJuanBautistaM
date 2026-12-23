@@ -49,9 +49,9 @@ export function tarjetasAbiertas(hoy = new Date()) {
   return valor >= 1223 || valor <= 106;
 }
 
-/** Los dos días previos a la Navidad el sitio deja la corona de Adviento y
- *  muestra «En espera del Nacimiento»: 'vispera' el 23 de diciembre y
- *  'nochebuena' el 24. El resto del año, null. */
+/** Los dos días previos a la Navidad el sitio deja de mostrar la corona de
+ *  Adviento: 'vispera' el 23 de diciembre y 'nochebuena' el 24. El resto
+ *  del año, null. */
 export function esperaNacimiento(hoy = new Date()): 'vispera' | 'nochebuena' | null {
   if (hoy.getMonth() !== 11) return null;
   return hoy.getDate() === 23 ? 'vispera' : hoy.getDate() === 24 ? 'nochebuena' : null;

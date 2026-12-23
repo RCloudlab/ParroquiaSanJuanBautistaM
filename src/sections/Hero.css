@@ -406,14 +406,14 @@
   content: '';
   width: 10px;
   height: 10px;
-  border-radius: 50px;
+  border-radius: 50%;
   background: rgba(250,248,245,0.45);
-  transition: width 0.3s, background 0.3s;
+  transition: background 0.3s, scale 0.3s;
 }
 
 .hero__punto--activo::before {
-  width: 26px;
   background: var(--gold-mid);
+  scale: 1.25;
 }
 
 @media (max-width: 860px) {
@@ -523,6 +523,7 @@
   }
 }
 
+/* Sin movimiento: las láminas no pasan solas */
 @media (prefers-reduced-motion: reduce) {
   .hero--carrusel .hero__lamina {
     transition: none;

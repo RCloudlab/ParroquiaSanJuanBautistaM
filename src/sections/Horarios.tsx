@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { Clock, BookOpen, FileText, ArrowRight, Tv2, Radio, Star } from 'lucide-react';
+import { Clock, BookOpen, FileText, ArrowRight, Tv2, Radio, Moon, Sun } from 'lucide-react';
 import CitaBiblica from '../components/CitaBiblica';
 import './Horarios.css';
 
@@ -210,7 +210,16 @@ export default function Horarios({
 }) {
   // En su propia página (/horarios) el título es el encabezado principal.
   const Titulo = completo ? 'h1' : 'h2';
-  const [especiales] = useState(() => celebracionesVigentes(new Date()));
+  const [hoy] = useState(() => new Date());
+  const especiales = celebracionesVigentes(hoy);
+  // "Hoy" o "Mañana" junto al nombre de la celebración, cuando toca
+  const cuando = (c: CelebracionEspecial) => {
+    const dias = Math.round(
+      (new Date(c.fecha.anio, c.fecha.mes - 1, c.fecha.dia).getTime() -
+        new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 86_400_000,
+    );
+    return dias === 0 ? 'Hoy' : dias === 1 ? 'Mañana' : null;
+  };
   return (
     <section id="horarios" className="horarios">
       {/* Solo en /horarios, para no repetir las mismas preguntas en el inicio */}
@@ -226,36 +235,75 @@ export default function Horarios({
         />
 
         {especiales.length > 0 && (
-          <div className="card horarios__navidad reveal">
-            <div className="horarios__card-header">
-              <Star size={22} className="horarios__icon" />
-              <h3>Celebraciones de Navidad</h3>
+          <div className="horarios__navidad reveal">
+            <div className="horarios__navidad-cielo" aria-hidden="true" />
+            <div className="horarios__navidad-cabecera">
+              {/* Estrella de Belén: destello de puntas curvas con un resplandor */}
+              <svg className="horarios__navidad-estrella" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <radialGradient id="navidad-resplandor">
+                    <stop offset="0" stopColor="#fff3d4" stopOpacity="0.75" />
+                    <stop offset="0.45" stopColor="#f5dea0" stopOpacity="0.22" />
+                    <stop offset="1" stopColor="#f5dea0" stopOpacity="0" />
+                  </radialGradient>
+                  <linearGradient id="navidad-oro" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#fffaf0" />
+                    <stop offset="0.5" stopColor="#f5dea0" />
+                    <stop offset="1" stopColor="#c9a85c" />
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="58" fill="url(#navidad-resplandor)" />
+                <path
+                  className="horarios__navidad-destello"
+                  d="M60 34 C61 50 70 59 86 60 C70 61 61 70 60 86 C59 70 50 61 34 60 C50 59 59 50 60 34 Z"
+                  fill="#f5dea0"
+                  opacity="0.6"
+                  transform="rotate(45 60 60)"
+                />
+                <path
+                  d="M60 6 C62 40 80 58 114 60 C80 62 62 80 60 114 C58 80 40 62 6 60 C40 58 58 40 60 6 Z"
+                  fill="url(#navidad-oro)"
+                />
+                <circle cx="60" cy="60" r="5" fill="#fffdf6" />
+              </svg>
+              <h3 className="horarios__navidad-titulo">Celebraciones de Navidad</h3>
+              <p className="horarios__navidad-lema">
+                Que la ternura del Niño Dios nos toque el corazón esta Navidad
+              </p>
             </div>
-            <p className="horarios__navidad-lema">
-              Que la ternura del Niño Dios nos toque el corazón esta Navidad
-            </p>
-            {especiales.map(c => (
-              <div key={c.nombre} className="horarios__navidad-fila">
-                <div className="horarios__dia">
-                  {c.nombre}
-                  <span className="horarios__navidad-fecha">{c.dia}</span>
-                </div>
-                <div className="horarios__horas">
-                  {c.horas.map(h => (
-                    <span
-                      key={`${h.hora}-${h.meridiano}`}
-                      className={`horarios__hora${h.etiqueta ? ' horarios__hora--especial' : ''}`}
-                    >
-                      <span className="horarios__hora-texto">
-                        <span className="horarios__hora-num">{h.hora}</span>
-                        <span className="horarios__hora-mer">{h.meridiano}</span>
-                      </span>
-                      {h.etiqueta && <span className="horarios__hora-nota">{h.etiqueta}</span>}
+
+            <div className={`horarios__navidad-dias${especiales.length === 1 ? ' horarios__navidad-dias--uno' : ''}`}>
+              {especiales.map(c => (
+                <div key={c.nombre} className="horarios__navidad-dia">
+                  <div className="horarios__navidad-dia-cabecera">
+                    <span className="horarios__navidad-icono">
+                      {c.nombre === 'Nochebuena' ? <Moon size={20} /> : <Sun size={20} />}
                     </span>
-                  ))}
+                    <div>
+                      <p className="horarios__navidad-nombre">
+                        {c.nombre}
+                        {cuando(c) && <span className="horarios__navidad-aviso">{cuando(c)}</span>}
+                      </p>
+                      <p className="horarios__navidad-fecha">{c.dia}</p>
+                    </div>
+                  </div>
+                  <div className="horarios__navidad-horas">
+                    {c.horas.map(h => (
+                      <span
+                        key={`${h.hora}-${h.meridiano}`}
+                        className={`horarios__navidad-hora${h.etiqueta ? ' horarios__navidad-hora--especial' : ''}`}
+                      >
+                        <span className="horarios__hora-texto">
+                          <span className="horarios__hora-num">{h.hora}</span>
+                          <span className="horarios__hora-mer">{h.meridiano}</span>
+                        </span>
+                        {h.etiqueta && <span className="horarios__hora-nota">{h.etiqueta}</span>}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 
