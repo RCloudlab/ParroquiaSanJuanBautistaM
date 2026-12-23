@@ -71,7 +71,7 @@ export default function NavidadVirtual() {
             <div className="navidad-virtual__resplandor" aria-hidden="true" />
           </div>
 
-          <div className="navidad-virtual__mensaje">
+          <div className="navidad-virtual__mensaje" data-diseno={elegido.id}>
             <span className="navidad-virtual__etiqueta">Navidad en familia</span>
             <h1>¡Feliz Navidad!</h1>
             <span className="navidad-virtual__linea" aria-hidden="true" />

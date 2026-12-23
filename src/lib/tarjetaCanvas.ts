@@ -21,7 +21,7 @@ export function marcoFoto(diseno: DisenoTarjeta, posicion: PosicionTarjeta = POS
   const base = diseno.disposicion === 'superior' ? ARCO_ILUSTRADO_SUPERIOR : diseno.ilustracion ? ARCO_ILUSTRADO : ARCO;
   return {
     ...base,
-    x: base.x + posicion.fotoX * (diseno.ilustracion ? 34 : 70),
+    x: (diseno.fotoIzquierda ? ANCHO - base.x - base.w : base.x) + posicion.fotoX * (diseno.ilustracion ? 34 : 70),
     y: base.y + (diseno.disposicion === 'superior' ? Math.min(0, posicion.fotoY) * 60 : posicion.fotoY * (diseno.ilustracion ? 40 : 48)),
   };
 }
@@ -86,6 +86,32 @@ function dibujarLogo(ctx: CanvasRenderingContext2D, cx: number, y: number, alto:
   }
   const ancho = alto * (logo.naturalWidth / logo.naturalHeight);
   ctx.drawImage(tenido, cx - ancho / 2, y, ancho, alto);
+}
+
+/**
+ * Logo sobre una ilustración, sin franja de fondo: mira qué tan clara es la
+ * zona donde va y elige logo blanco u oscuro, con un halo suave del tono
+ * contrario para que se lea sobre cualquier dibujo.
+ */
+function dibujarLogoSobreImagen(ctx: CanvasRenderingContext2D, cx: number, y: number, alto: number) {
+  if (!logo) return;
+  const ancho = alto * (logo.naturalWidth / logo.naturalHeight);
+  let claro = false;
+  try {
+    const { data } = ctx.getImageData(Math.round(cx - ancho / 2), y, Math.round(ancho), alto);
+    let suma = 0;
+    for (let i = 0; i < data.length; i += 16) suma += data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+    claro = suma / (data.length / 16) > 140;
+  } catch {
+    /* sin acceso a los píxeles: se usa el logo blanco */
+  }
+  ctx.save();
+  ctx.shadowColor = claro ? 'rgba(255, 250, 238, 0.9)' : 'rgba(0, 0, 0, 0.75)';
+  ctx.shadowBlur = 14;
+  dibujarLogo(ctx, cx, y, alto, claro ? '#3b2616' : '#ffffff');
+  // Segunda pasada: refuerza el halo sin engrosar el trazo.
+  dibujarLogo(ctx, cx, y, alto, claro ? '#3b2616' : '#ffffff');
+  ctx.restore();
 }
 
 async function cargarTipografias() {
@@ -325,23 +351,62 @@ function ajustarOracion(
 function dibujarTextoSuperior(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
   const { diseno: d, mensaje } = datos;
   const cx = ANCHO / 2;
+  const bordado = d.id === 'bordado';
+  const hilo = (color: string) => {
+    if (!bordado) return color;
+    const muestra = document.createElement('canvas');
+    muestra.width = muestra.height = 6;
+    const pincel = muestra.getContext('2d')!;
+    pincel.fillStyle = color;
+    pincel.fillRect(0, 0, 6, 6);
+    for (let x = 0; x < 6; x++) {
+      pincel.fillStyle = '#63300e77';
+      pincel.fillRect(x, 5 - x, 1, 1);
+      pincel.fillStyle = '#ffffff99';
+      pincel.fillRect(x, (6 - x) % 6, 1, 1);
+    }
+    return ctx.createPattern(muestra, 'repeat') ?? color;
+  };
+  const acento = hilo(d.acento);
+  const texto = hilo(d.texto);
   ctx.save();
+  if (bordado) {
+    ctx.shadowColor = '#150d07';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 2;
+  }
   ctx.translate(0, datos.posicion.textoY * 22);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  ctx.fillStyle = d.acento;
+  ctx.fillStyle = acento;
   ctx.font = `700 25px ${SANS}`;
   espaciado(ctx, '5px');
   ctx.fillText('NAVIDAD EN FAMILIA', cx, 64);
   espaciado(ctx, '0px');
 
-  ctx.fillStyle = d.texto;
+  ctx.fillStyle = texto;
   ctx.font = 'italic 600 68px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('¡Feliz Navidad!', cx, 136);
+  if (bordado) {
+    ctx.save();
+    ctx.font = 'bold italic 76px Georgia, serif';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#af743a';
+    ctx.strokeText('¡Feliz Navidad!', cx, 136);
+    ctx.fillText('¡Feliz Navidad!', cx, 136);
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#fff4cf';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 2]);
+    ctx.strokeText('¡Feliz Navidad!', cx, 136);
+    ctx.restore();
+  } else {
+    ctx.fillText('¡Feliz Navidad!', cx, 136);
+  }
 
   const apellido = datos.apellido.trim();
-  ctx.fillStyle = d.acento;
+  ctx.fillStyle = acento;
   let tam = 32;
   const firma = apellido ? `Familia ${apellido}` : 'Con cariño para ti';
   do {
@@ -357,23 +422,23 @@ function dibujarTextoSuperior(ctx: CanvasRenderingContext2D, datos: DatosTarjeta
   ctx.beginPath();
   ctx.moveTo(cx - 95, 212);
   ctx.lineTo(cx + 95, 212);
+  if (bordado) ctx.setLineDash([7, 4]);
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  ctx.fillStyle = d.texto;
-  const oracion = ajustarOracion(ctx, mensaje.texto, 860, 3, 30, 26, size => `400 ${size}px ${SANS}`);
+  ctx.fillStyle = texto;
+  const oracion = ajustarOracion(ctx, mensaje.texto, 860, 3, 30, 26, size => `${bordado ? 700 : 400} ${size}px ${SANS}`);
   oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 254 + i * 35, 860));
   if (mensaje.cita) {
-    ctx.fillStyle = d.acento;
+    ctx.fillStyle = acento;
     ctx.font = `700 20px ${SANS}`;
     ctx.fillText(mensaje.cita.toUpperCase(), cx, 254 + oracion.lineas.length * 35);
   }
   ctx.restore();
 
-  // Pie sobre la ilustración: solo el logo de la parroquia.
-  ctx.fillStyle = d.id === 'belen-cielo' ? 'rgba(7, 27, 73, 0.82)' : 'rgba(248, 234, 212, 0.88)';
-  ctx.fillRect(0, 1262, ANCHO, 88);
-  dibujarLogo(ctx, cx, 1270, 72, d.texto);
+  // Pie: solo el logo de la parroquia, directamente sobre la ilustración
+  // (sin franja de color).
+  dibujarLogoSobreImagen(ctx, cx, 1258, 80);
 }
 
 function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
@@ -397,7 +462,7 @@ function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarj
     ctx.shadowColor = 'rgba(7, 15, 30, 0.55)';
     ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 10;
-    ctx.fillStyle = ['vitral', 'camino', 'abrazo'].includes(d.id)
+    ctx.fillStyle = ['vitral', 'camino', 'abrazo', 'barro', 'barro-familia', 'luna', 'oro'].includes(d.id)
       ? d.fondo[1]
       : ['belen-ilustrado', 'belen-retablo', 'belen-cielo'].includes(d.id) ? '#0a214c' : '#f9efdc';
     trazarArco(ctx, x - 8, y - 8, w + 16, h + 16);
@@ -421,7 +486,7 @@ function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarj
     return;
   }
 
-  const oscuro = ['belen-ilustrado', 'belen-retablo', 'vitral', 'camino'].includes(d.id);
+  const oscuro = ['belen-ilustrado', 'belen-retablo', 'vitral', 'camino', 'oro'].includes(d.id);
   const cx = ANCHO / 2;
   ctx.save();
   ctx.translate(0, Math.min(0, datos.posicion.textoY) * 18);

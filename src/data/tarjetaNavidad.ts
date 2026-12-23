@@ -32,9 +32,16 @@ export interface DisenoTarjeta {
   ilustracion?: string;
   /** Zona reservada para el texto en la ilustración. */
   disposicion?: 'superior' | 'inferior';
+  fotoIzquierda?: boolean;
 }
 
 export const DISENOS: DisenoTarjeta[] = [
+  { id: 'barro-familia', nombre: 'Familia de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro-familia.webp', disposicion: 'superior', fotoIzquierda: true },
+  { id: 'luna', nombre: 'Luna de oro', fondo: ['#330326', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/luna.webp', disposicion: 'superior', fotoIzquierda: true },
+  { id: 'talavera', nombre: 'Belén de talavera', fondo: ['#fff8e6', '#fff8e6'], acento: '#164989', texto: '#112c59', suave: '#385372', adorno: 'estrellas', ilustracion: '/navidad/talavera.webp', disposicion: 'superior', fotoIzquierda: true },
+  { id: 'bordado', nombre: 'Navidad bordada', fondo: ['#053638', '#053638'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/bordado.webp', disposicion: 'superior', fotoIzquierda: true },
+  { id: 'barro', nombre: 'Nacimiento de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro.webp' },
+  { id: 'oro', nombre: 'Trazos de oro', fondo: ['#43062d', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/oro.webp' },
   { id: 'belen-ilustrado', nombre: 'Belén bajo la estrella', fondo: ['#0c2a64', '#081d46'], acento: '#f3ce77', texto: '#ffffff', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/belen-azul.webp' },
   { id: 'vitral', nombre: 'Vitral de Nochebuena', fondo: ['#081d46', '#03072a'], acento: '#ffd477', texto: '#fff9ed', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/vitral.webp' },
   { id: 'abrazo', nombre: 'Abrazo en acuarela', fondo: ['#fff1db', '#fcebd5'], acento: '#853729', texto: '#493026', suave: '#704738', adorno: 'acebo', ilustracion: '/navidad/abrazo.webp' },
@@ -49,6 +56,10 @@ export const DISENOS: DisenoTarjeta[] = [
   { id: 'pino',       nombre: 'Pino nevado',    fondo: ['#12493a', '#082c22'], acento: '#f2d68c', texto: '#fbfff8', suave: '#cfe5d8', adorno: 'nieve' },
   { id: 'marfil',     nombre: 'Marfil',         fondo: ['#fcf5e3', '#f0e0bc'], acento: '#a8782c', texto: '#7c1524', suave: '#6c5a43', adorno: 'acebo' },
 ];
+
+// Los diseños retirados siguen disponibles en los enlaces virtuales ya enviados.
+const retirados = new Set(['belen-pergamino', 'barro', 'oro', 'belen-retablo', 'belen-papel', 'talavera']);
+export const DISENOS_EDITOR = DISENOS.filter(d => !retirados.has(d.id));
 
 export interface MensajeTarjeta {
   id: string;

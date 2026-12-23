@@ -8,7 +8,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Seo from '../components/Seo';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
-import { DISENOS, ENLACE, ENLACE_CORTO, MENSAJES, enlaceTarjetaVirtual } from '../data/tarjetaNavidad';
+import { DISENOS_EDITOR, ENLACE, ENLACE_CORTO, MENSAJES, enlaceTarjetaVirtual } from '../data/tarjetaNavidad';
 import { ALTO, ANCHO, POSICION_INICIAL, cargarFuentes, dibujarTarjeta, marcoFoto, type Encuadre, type PosicionTarjeta } from '../lib/tarjetaCanvas';
 import './NavidadPage.css';
 
@@ -84,7 +84,7 @@ export default function NavidadPage() {
   const [ilustraciones, setIlustraciones] = useState<Record<string, HTMLImageElement>>({});
   const [encuadre, setEncuadre] = useState<Encuadre>(ENCUADRE_INICIAL);
   const [posicion, setPosicion] = useState<PosicionTarjeta>(POSICION_INICIAL);
-  const [disenoId, setDisenoId] = useState(DISENOS[0].id);
+  const [disenoId, setDisenoId] = useState(DISENOS_EDITOR[0].id);
   // La oración inicial es al azar: así no todas las tarjetas salen con la misma.
   const [mensajeId, setMensajeId] = useState(() => MENSAJES[Math.floor(Math.random() * MENSAJES.length)].id);
   const [fuentes, setFuentes] = useState(false);
@@ -112,7 +112,7 @@ export default function NavidadPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [pasoAbierto]);
 
-  const diseno = DISENOS.find(d => d.id === disenoId) ?? DISENOS[0];
+  const diseno = DISENOS_EDITOR.find(d => d.id === disenoId) ?? DISENOS_EDITOR[0];
   const mensaje = MENSAJES.find(m => m.id === mensajeId) ?? MENSAJES[0];
   const ilustracion = diseno.ilustracion ? ilustraciones[diseno.id] ?? null : null;
 
@@ -127,7 +127,7 @@ export default function NavidadPage() {
 
   useEffect(() => {
     let vivo = true;
-    const imagenes = DISENOS.filter(d => d.ilustracion).map(d => {
+    const imagenes = DISENOS_EDITOR.filter(d => d.ilustracion).map(d => {
       const img = new Image();
       img.onload = () => { if (vivo) setIlustraciones(actual => ({ ...actual, [d.id]: img })); };
       img.src = d.ilustracion!;
@@ -464,7 +464,7 @@ export default function NavidadPage() {
               >
                 <p className="nav__paso-ayuda">Toca el que más te guste.</p>
                 <div className="nav__disenos" role="group" aria-label="Diseño de la tarjeta">
-                  {DISENOS.map(d => (
+                  {DISENOS_EDITOR.map(d => (
                     <button
                       key={d.id}
                       type="button"

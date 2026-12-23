@@ -915,8 +915,8 @@
 }
 
 @keyframes nav-paso-abre {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .nav__paso-ayuda {
