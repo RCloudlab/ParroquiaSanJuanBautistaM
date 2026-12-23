@@ -1,10 +1,10 @@
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import Seo from '../components/Seo';
 import { DISENOS, MENSAJES, vistaDeDiseno } from '../data/tarjetaNavidad';
 import { cargarFuentes } from '../lib/tarjetaCanvas';
-import { componerTexto, fraseTarjeta, medidorDeCanvas, type ComposicionTexto, type LineaTexto } from '../lib/textoTarjeta';
+import { componerTexto, fraseTarjeta, medidorDeCanvas, zonaDeTexto, type ComposicionTexto, type LineaTexto } from '../lib/textoTarjeta';
 import './NavidadVirtual.css';
 
 // Unidad de la tarjeta: 1 = un píxel de la imagen de 1080 de ancho.
@@ -98,20 +98,43 @@ export default function NavidadVirtual() {
   // falta medir con las tipografías ya cargadas, así que se calcula en el
   // navegador (en el HTML prerenderizado va el texto sin acomodar).
   const [composicion, setComposicion] = useState<{ clave: string; texto: ComposicionTexto } | null>(null);
-  const clave = `${elegido.id}|${oracion.id}|${datos.familia}`;
+
+  // La tarjeta es la página: ocupa toda la pantalla. En pantallas más altas
+  // que la imagen (celular de pie) lo que sobra, en px de la tarjeta, se le
+  // da a la zona del texto, que crece; la ilustración conserva su lugar.
+  const tarjeta = useRef<HTMLElement>(null);
+  const [extra, setExtra] = useState(0);
+  useEffect(() => {
+    const nodo = tarjeta.current;
+    if (!nodo) return;
+    const medir = () => {
+      const unidad = nodo.clientWidth / 1080;
+      if (unidad > 0) setExtra(Math.max(0, Math.round(nodo.clientHeight / unidad - 1350)));
+    };
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(nodo);
+    return () => observador.disconnect();
+  }, [reproduccion]);
+
+  const clave = `${elegido.id}|${oracion.id}|${datos.familia}|${extra}`;
   useEffect(() => {
     if (plano) return;
     let vigente = true;
     cargarFuentes().then(() => {
       const ctx = document.createElement('canvas').getContext('2d');
       if (!vigente || !ctx) return;
-      setComposicion({ clave, texto: componerTexto(medidorDeCanvas(ctx), elegido, oracion, datos.familia) });
+      const [arriba, abajo] = zonaDeTexto(elegido);
+      setComposicion({
+        clave,
+        texto: componerTexto(medidorDeCanvas(ctx), elegido, oracion, datos.familia, [arriba, abajo + extra], Math.min(2.1, 1.25 + extra / 900)),
+      });
     });
     return () => { vigente = false; };
-  }, [clave, plano, elegido, oracion, datos.familia]);
+  }, [clave, plano, elegido, oracion, datos.familia, extra]);
   const texto = !plano && composicion?.clave === clave ? composicion.texto : null;
 
-  const clases = `navidad-virtual${superior ? ' navidad-virtual--superior' : ''}${plano ? ' navidad-virtual--plano' : ''}`;
+  const clases = `navidad-virtual${superior ? ' navidad-virtual--superior' : ''}${plano ? ' navidad-virtual--plano' : ''}${extra > 30 ? ' navidad-virtual--alta' : ''}`;
 
   return (
     <>
@@ -129,13 +152,7 @@ export default function NavidadVirtual() {
         {/* Fondo: la misma ilustración, desenfocada, para llenar la pantalla */}
         <div className="navidad-virtual__fondo" aria-hidden="true" />
 
-        {/* La estrella que se enciende antes de descubrir la tarjeta */}
-        <svg className="navidad-virtual__lucero" viewBox="-100 -100 200 200" aria-hidden="true">
-          <path d="M0-96 9-9 96 0 9 9 0 96-9 9-96 0-9-9Z" />
-          <path d="M0-52 6-6 52 0 6 6 0 52-6 6-52 0-6-6Z" transform="rotate(45)" opacity="0.6" />
-        </svg>
-
-        <article className="navidad-virtual__tarjeta">
+        <article ref={tarjeta} className="navidad-virtual__tarjeta" style={{ '--extra': extra } as CSSProperties}>
           <div className="navidad-virtual__escena">
             {elegido.ilustracion
               ? <img src={elegido.ilustracion} alt="La Sagrada Familia junto al Niño Jesús en el pesebre" />

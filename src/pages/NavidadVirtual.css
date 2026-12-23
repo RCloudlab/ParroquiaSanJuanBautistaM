@@ -1,10 +1,13 @@
 /* Tarjeta virtual (/eventos/navidad/virtual).
-   Es la misma tarjeta que se guarda como imagen: formato 4:5 y el texto en
-   el mismo lugar sobre la ilustración (medidas tomadas de
-   lib/tarjetaCanvas.ts, donde la tarjeta mide 1080 × 1350). Aquí va animada.
+   La tarjeta ES la página: ocupa toda la pantalla, no es una imagen puesta
+   encima. Conserva el diseño de la imagen (misma ilustración, mismo
+   acomodo del texto, de lib/textoTarjeta.ts) y aquí va animada.
 
-   La tarjeta se ajusta entera a la pantalla (sin recortarse ni
-   reacomodarse); lo que sobra lo llena la misma ilustración desenfocada.
+   · Celular de pie (pantalla más alta que la imagen 4:5): la ilustración va
+     a todo lo ancho y lo que sobra de alto se le da a la zona del texto,
+     que continúa con el color del diseño y con la letra más grande.
+   · Pantalla ancha: la tarjeta ocupa todo el alto, centrada; a los lados
+     continúa la misma ilustración desenfocada.
    Todo aparece en su lugar (fundidos), sin deslizarse. */
 
 .navidad-virtual {
@@ -30,61 +33,58 @@ body:has(.navidad-virtual) .espera-flotante {
   inset: -8%;
   background: var(--virtual-imagen) center / cover no-repeat;
   filter: blur(34px) brightness(0.42) saturate(1.15);
-  animation: virtual-aparece 3s 1.4s ease both;
+  animation: virtual-aparece 2.4s ease both;
 }
 
-/* ─── Estrella de entrada ─── */
-.navidad-virtual__lucero {
-  position: absolute;
-  top: 45%;
-  left: 50%;
-  z-index: 4;
-  width: min(34vw, 150px);
-  margin: calc(min(34vw, 150px) / -2) 0 0 calc(min(34vw, 150px) / -2);
-  fill: #ffe9ad;
-  filter: drop-shadow(0 0 22px rgba(255, 226, 150, 0.9));
-  pointer-events: none;
-  animation: virtual-lucero 2.9s ease-in-out both;
-}
-
-/* ─── La tarjeta: 4:5, entera dentro de la pantalla ─── */
+/* ─── La tarjeta: toda la pantalla ─── */
 .navidad-virtual__tarjeta {
-  /* Una unidad = un píxel de la tarjeta original (1080 de ancho) */
+  /* Una unidad = un píxel de la tarjeta original (1080 de ancho).
+     --extra (lo pone la página): alto que sobra respecto a la imagen 4:5. */
   --ancho: min(100vw, 80vh);
   --u: calc(var(--ancho) / 1080);
+  --extra: 0;
   position: relative;
   z-index: 1;
   width: var(--ancho);
-  aspect-ratio: 1080 / 1350;
+  height: 100vh;
   overflow: hidden;
   background: var(--virtual-fondo);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
-  animation: virtual-tarjeta 2.4s 1.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation: virtual-tarjeta 1.8s ease both;
 }
 
 @supports (height: 100svh) {
   .navidad-virtual__tarjeta {
     --ancho: min(100vw, 80svh);
+    height: 100svh;
   }
 }
 
-/* Con espacio de sobra a los lados, la tarjeta se separa de los bordes */
-@media (min-aspect-ratio: 9/10) {
-  .navidad-virtual__tarjeta {
-    --ancho: min(100vw - 2rem, 80vh - 1.6rem);
-    border-radius: calc(18 * var(--u));
-  }
-
-  @supports (height: 100svh) {
-    .navidad-virtual__tarjeta {
-      --ancho: min(100vw - 2rem, 80svh - 1.6rem);
-    }
-  }
-}
-
+/* La ilustración conserva su tamaño y su lugar: arriba si el texto va
+   abajo, y al pie si el texto va arriba. */
 .navidad-virtual__escena {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(1350 * var(--u));
+  overflow: hidden;
+}
+
+.navidad-virtual--superior .navidad-virtual__escena {
+  top: auto;
+  bottom: 0;
+}
+
+/* En pantallas altas, el borde de la ilustración se funde con el color de
+   la zona del texto, que sigue hasta el final de la página. */
+.navidad-virtual--alta .navidad-virtual__escena {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 110 * var(--u)), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 110 * var(--u)), transparent);
+}
+
+.navidad-virtual--alta.navidad-virtual--superior .navidad-virtual__escena {
+  -webkit-mask-image: linear-gradient(0deg, #000 calc(100% - 110 * var(--u)), transparent);
+  mask-image: linear-gradient(0deg, #000 calc(100% - 110 * var(--u)), transparent);
 }
 
 .navidad-virtual__escena img {
@@ -92,7 +92,7 @@ body:has(.navidad-virtual) .espera-flotante {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: virtual-escena 10s 1.5s ease-out both;
+  animation: virtual-escena 9s ease-out both;
 }
 
 /* Luz que se enciende sobre la tarjeta al abrir */
@@ -102,7 +102,7 @@ body:has(.navidad-virtual) .espera-flotante {
   background: radial-gradient(circle at 50% 30%, rgba(255, 240, 190, 0.9), rgba(255, 226, 150, 0.25) 30%, transparent 62%);
   mix-blend-mode: screen;
   opacity: 0;
-  animation: virtual-resplandor 4.5s 1.5s ease-out both;
+  animation: virtual-resplandor 4.5s 0.8s ease-out both;
 }
 
 .navidad-virtual--superior .navidad-virtual__resplandor {
@@ -129,14 +129,12 @@ body:has(.navidad-virtual) .espera-flotante {
   animation: virtual-aparece 1.6s ease both;
 }
 
-.navidad-virtual__etiqueta { animation-delay: 3.4s; }
-.navidad-virtual__mensaje h1 { animation-delay: 3.8s; }
-.navidad-virtual__firma { animation-delay: 4.6s; }
-.navidad-virtual__linea { animation-delay: 4.9s; }
-.navidad-virtual__oracion { animation-delay: 5.3s; }
-.navidad-virtual__oracion + .navidad-virtual__oracion { animation-delay: 5.6s; }
-.navidad-virtual__oracion + .navidad-virtual__oracion + .navidad-virtual__oracion { animation-delay: 5.9s; }
-.navidad-virtual__mensaje cite { animation-delay: 6.2s; }
+.navidad-virtual__etiqueta { animation-delay: 1.6s; }
+.navidad-virtual__mensaje h1 { animation-delay: 2s; }
+.navidad-virtual__firma { animation-delay: 2.8s; }
+.navidad-virtual__linea { animation-delay: 3.1s; }
+.navidad-virtual__oracion { animation-delay: 3.5s; }
+.navidad-virtual__mensaje cite { animation-delay: 4s; }
 
 .navidad-virtual__etiqueta {
   color: var(--virtual-acento);
@@ -234,7 +232,17 @@ body:has(.navidad-virtual) .espera-flotante {
 }
 
 .navidad-virtual--plano .navidad-virtual__escena {
+  inset: 0;
+  height: auto;
   background: var(--virtual-imagen);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* En pantallas altas, la estrella y el texto bajan para quedar centrados. */
+.navidad-virtual--plano .navidad-virtual__estrella,
+.navidad-virtual--plano .navidad-virtual__mensaje {
+  translate: 0 calc(var(--extra) * 0.45 * var(--u));
 }
 
 .navidad-virtual--plano .navidad-virtual__escena::before,
@@ -259,7 +267,7 @@ body:has(.navidad-virtual) .espera-flotante {
   margin-left: calc(-260 * var(--u));
   fill: var(--virtual-acento);
   filter: drop-shadow(0 0 calc(40 * var(--u)) rgba(255, 232, 170, 0.55));
-  animation: virtual-aparece 2.6s 2.4s ease both;
+  animation: virtual-aparece 2.6s 0.6s ease both;
 }
 
 .navidad-virtual--plano .navidad-virtual__resplandor {
@@ -295,7 +303,7 @@ body:has(.navidad-virtual) .espera-flotante {
   margin-left: calc(-59.5 * var(--u));
   /* Halo del color de fondo: se lee también sobre la ilustración */
   filter: drop-shadow(0 0 calc(7 * var(--u)) var(--virtual-fondo)) drop-shadow(0 0 calc(3 * var(--u)) var(--virtual-fondo));
-  animation: virtual-aparece 1.6s 6.4s ease both;
+  animation: virtual-aparece 1.6s 4.4s ease both;
 }
 
 .navidad-virtual__logo i {
@@ -344,7 +352,7 @@ body:has(.navidad-virtual) .espera-flotante {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
-  animation: virtual-botones 1.2s 8s ease both;
+  animation: virtual-botones 1.2s 6.2s ease both;
 }
 
 .navidad-virtual__repetir,
@@ -401,20 +409,9 @@ body:has(.navidad-virtual) .espera-flotante {
   to { opacity: 1; visibility: visible; }
 }
 
-/* La tarjeta se descubre desde la estrella, como una luz que se abre */
 @keyframes virtual-tarjeta {
-  from { clip-path: circle(0% at 50% 45%); filter: brightness(1.9); }
-  55% { filter: brightness(1.15); }
-  to { clip-path: circle(150% at 50% 45%); filter: brightness(1); }
-}
-
-/* La estrella se enciende, palpita y se deshace en la luz que abre la tarjeta */
-@keyframes virtual-lucero {
-  0% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
-  30% { opacity: 1; transform: scale(1) rotate(0deg); }
-  42% { transform: scale(0.88) rotate(0deg); }
-  55% { opacity: 1; transform: scale(1.05) rotate(0deg); }
-  100% { opacity: 0; transform: scale(7) rotate(0deg); }
+  from { opacity: 0; filter: brightness(0.4); }
+  to { opacity: 1; filter: brightness(1); }
 }
 
 @keyframes virtual-escena {
@@ -460,7 +457,6 @@ body:has(.navidad-virtual) .espera-flotante {
   }
 
   .navidad-virtual__copos,
-  .navidad-virtual__lucero,
   .navidad-virtual__resplandor {
     display: none;
   }

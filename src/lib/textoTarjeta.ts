@@ -117,6 +117,8 @@ export function componerTexto(
   mensaje: MensajeTarjeta,
   apellido: string,
   zona: [number, number] = zonaDeTexto(diseno),
+  /** Tope de crecimiento de la letra (la tarjeta virtual lo sube en pantallas altas). */
+  escalaMax = 1.25,
 ): ComposicionTexto {
   const [arriba, abajo] = zona;
   const alto = abajo - arriba;
@@ -125,7 +127,7 @@ export function componerTexto(
   const cosido = Boolean(diseno.bordado);
 
   let resultado: ComposicionTexto | null = null;
-  for (let s = 1.25; s >= 0.6; s -= 0.025) {
+  for (let s = escalaMax; s >= 0.6; s -= 0.025) {
     const lineas: LineaTexto[] = [];
     let y = 0;
     const renglon = (parte: ParteTexto, texto: string, base: Omit<LineaTexto, 'parte' | 'texto' | 'centro'>) => {
@@ -135,9 +137,12 @@ export function componerTexto(
 
     renglon('entrada', frase.entrada.toUpperCase(), { caja: 30 * s, tam: 22 * s, familia: SANS, peso: 700, estilo: 'normal', espaciado: 5 * s, color: 'acento' });
     y += 2 * s;
-    renglon('titulo', '¡Feliz Navidad!', cosido
+    // El título nunca se sale de la tarjeta, por grande que sea la letra.
+    const titulo: Omit<LineaTexto, 'parte' | 'texto' | 'centro'> = cosido
       ? { caja: 78 * s, tam: 70 * s, familia: 'Georgia, serif', peso: 700, estilo: 'italic', espaciado: 0, color: 'texto' }
-      : { caja: 78 * s, tam: 76 * s, familia: TITULO, peso: 600, estilo: 'italic', espaciado: 0, color: 'texto' });
+      : { caja: 78 * s, tam: 76 * s, familia: TITULO, peso: 600, estilo: 'italic', espaciado: 0, color: 'texto' };
+    while (titulo.tam > 40 && medir('¡Feliz Navidad!', titulo) > 940) titulo.tam -= 1;
+    renglon('titulo', '¡Feliz Navidad!', titulo);
     y += 4 * s;
 
     // La firma se achica si el apellido es muy largo.
