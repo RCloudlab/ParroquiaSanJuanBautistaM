@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Clock, BookOpen, FileText, ArrowRight, Tv2, Radio } from 'lucide-react';
+import { useState } from 'react';
+import { Clock, BookOpen, FileText, ArrowRight, Tv2, Radio, Star } from 'lucide-react';
 import CitaBiblica from '../components/CitaBiblica';
 import './Horarios.css';
 
@@ -63,6 +64,50 @@ const MISAS: MisaRow[] = [
     ],
   },
 ];
+
+// Celebraciones especiales (Nochebuena y Navidad). Van arriba de todo y cada
+// día se quita solo al pasar su fecha, así que no hay que borrarlas a mano.
+// mes: 1 a 12.
+interface CelebracionEspecial {
+  nombre: string;
+  dia: string;
+  fecha: { anio: number; mes: number; dia: number };
+  horas: { hora: string; meridiano: 'am' | 'pm' | 'md'; etiqueta?: string }[];
+}
+
+const CELEBRACIONES_NAVIDAD: CelebracionEspecial[] = [
+  {
+    nombre: 'Nochebuena',
+    dia: 'Jueves 24 de diciembre',
+    fecha: { anio: 2026, mes: 12, dia: 24 },
+    horas: [
+      { hora: '7:30', meridiano: 'pm' },
+      { hora: '9:00', meridiano: 'pm' },
+    ],
+  },
+  {
+    nombre: 'Navidad',
+    dia: 'Viernes 25 de diciembre',
+    fecha: { anio: 2026, mes: 12, dia: 25 },
+    horas: [
+      { hora: '8:00',  meridiano: 'am' },
+      { hora: '9:00',  meridiano: 'am' },
+      { hora: '11:00', meridiano: 'am' },
+      { hora: '12:00', meridiano: 'md', etiqueta: 'Por las embarazadas' },
+      { hora: '1:00',  meridiano: 'pm' },
+      { hora: '6:00',  meridiano: 'pm' },
+    ],
+  },
+];
+
+/** Las celebraciones que todavía no pasan (se anuncian desde dos semanas antes). */
+function celebracionesVigentes(hoy: Date) {
+  const hoyNum = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+  return CELEBRACIONES_NAVIDAD.filter(c => {
+    const dia = new Date(c.fecha.anio, c.fecha.mes - 1, c.fecha.dia).getTime();
+    return hoyNum <= dia && dia - hoyNum <= 14 * 86_400_000;
+  });
+}
 
 const FACEBOOK_URL = 'https://www.facebook.com/ParroquiaSanJuanBautistaMaravatioMich';
 const RADIO_URL = 'https://www.facebook.com/RadioSensitiva88.3Fm';
@@ -165,6 +210,7 @@ export default function Horarios({
 }) {
   // En su propia página (/horarios) el título es el encabezado principal.
   const Titulo = completo ? 'h1' : 'h2';
+  const [especiales] = useState(() => celebracionesVigentes(new Date()));
   return (
     <section id="horarios" className="horarios">
       {/* Solo en /horarios, para no repetir las mismas preguntas en el inicio */}
@@ -178,6 +224,40 @@ export default function Horarios({
           texto="Vengan a mí todos los que están cansados y agobiados, y yo los aliviaré"
           referencia="Mateo 11, 28"
         />
+
+        {especiales.length > 0 && (
+          <div className="card horarios__navidad reveal">
+            <div className="horarios__card-header">
+              <Star size={22} className="horarios__icon" />
+              <h3>Celebraciones de Navidad</h3>
+            </div>
+            <p className="horarios__navidad-lema">
+              Que la ternura del Niño Dios nos toque el corazón esta Navidad
+            </p>
+            {especiales.map(c => (
+              <div key={c.nombre} className="horarios__navidad-fila">
+                <div className="horarios__dia">
+                  {c.nombre}
+                  <span className="horarios__navidad-fecha">{c.dia}</span>
+                </div>
+                <div className="horarios__horas">
+                  {c.horas.map(h => (
+                    <span
+                      key={`${h.hora}-${h.meridiano}`}
+                      className={`horarios__hora${h.etiqueta ? ' horarios__hora--especial' : ''}`}
+                    >
+                      <span className="horarios__hora-texto">
+                        <span className="horarios__hora-num">{h.hora}</span>
+                        <span className="horarios__hora-mer">{h.meridiano}</span>
+                      </span>
+                      {h.etiqueta && <span className="horarios__hora-nota">{h.etiqueta}</span>}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className={`horarios__panel${completo ? '' : ' horarios__panel--resumen'}`}>
           {/* Misas: una tabla Día · Mañana · Tarde. En celular cada día se

@@ -230,3 +230,301 @@
     opacity: 1;
   }
 }
+
+/* ─── Carrusel (solo en temporada de tarjetas navideñas) ─────────────────── */
+/* Las láminas se relevan apareciendo y desapareciendo, sin deslizarse. */
+.hero--carrusel .hero__lamina {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+}
+
+.hero--carrusel .hero__lamina--activa {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.9s ease, visibility 0s;
+}
+
+.hero__promo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 4.5rem 8rem;
+  /* Cielo de Nochebuena sobre la foto de la fachada, que apenas se adivina */
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232,200,116,0.16), transparent 58%),
+    linear-gradient(160deg, rgba(10,14,31,0.95) 0%, rgba(13,19,38,0.93) 55%, rgba(20,27,56,0.95) 100%);
+}
+
+.hero__promo-cuerpo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  width: 100%;
+  max-width: 1080px;
+}
+
+/* Tres tarjetas de muestra en abanico */
+.hero__promo-tarjetas {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(250px, 32vw, 400px);
+  aspect-ratio: 1 / 0.92;
+}
+
+.hero__promo-tarjetas img {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 54%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+  translate: -50% 0;
+}
+
+.hero__promo-tarjetas img:nth-child(1) { rotate: -11deg; translate: -106% 5%; }
+.hero__promo-tarjetas img:nth-child(3) { rotate: 11deg;  translate: 6% 5%; }
+.hero__promo-tarjetas img:nth-child(2) { z-index: 1; width: 60%; top: 0; }
+
+.hero__promo-texto {
+  max-width: 470px;
+  text-align: left;
+}
+
+.hero__promo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8c874;
+  margin-bottom: 0.8rem;
+}
+
+.hero__promo-titulo {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.7vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #fff3d4;
+  text-wrap: balance;
+}
+
+.hero__promo-sub {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.55;
+  color: rgba(250,248,245,0.88);
+}
+
+.hero__promo-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.6rem;
+  padding: 0.95rem 1.9rem;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #b8944e, #f5dea0 50%, #b8944e);
+  color: #1a1205;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  transition: filter 0.2s, box-shadow 0.2s;
+}
+
+.hero__promo-boton:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 30px rgba(232,200,116,0.35);
+}
+
+.hero__promo-boton:focus-visible,
+.hero__flecha:focus-visible,
+.hero__punto:focus-visible {
+  outline: 2px solid #fff3d4;
+  outline-offset: 3px;
+}
+
+/* Flechas y puntos */
+.hero__flecha {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232,201,122,0.35);
+  background: rgba(20,12,8,0.35);
+  color: rgba(232,201,122,0.9);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.hero__flecha:hover {
+  background: rgba(232,201,122,0.18);
+  border-color: rgba(232,201,122,0.7);
+}
+
+.hero__flecha--anterior { left: 1.25rem; }
+.hero__flecha--siguiente { right: 1.25rem; }
+
+.hero__puntos {
+  position: absolute;
+  bottom: 5.6rem;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 0.35rem;
+  translate: -50% 0;
+}
+
+/* El botón mide 28 px para que sea fácil de tocar; el punto se dibuja dentro */
+.hero__punto {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.hero__punto::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50px;
+  background: rgba(250,248,245,0.45);
+  transition: width 0.3s, background 0.3s;
+}
+
+.hero__punto--activo::before {
+  width: 26px;
+  background: var(--gold-mid);
+}
+
+@media (max-width: 860px) {
+  .hero__flecha {
+    display: none;
+  }
+
+  .hero__promo {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Pantallas de pie: tarjetas arriba, texto centrado debajo */
+@media (max-aspect-ratio: 1/1) {
+  .hero__promo {
+    padding: 5.5rem 1.25rem 8.2rem;
+  }
+
+  .hero__promo-cuerpo {
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .hero__promo-tarjetas {
+    width: min(74vw, 34svh, 330px);
+  }
+
+  .hero__promo-texto {
+    text-align: center;
+  }
+
+  .hero__promo-titulo {
+    font-size: clamp(1.5rem, 6.4vw, 2.2rem);
+  }
+
+  .hero__promo-sub {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .hero__promo-boton {
+    margin-top: 1.2rem;
+  }
+}
+
+/* Celulares bajitos o acostados: sin el párrafo, para que quepa el botón */
+@media (max-height: 620px) {
+  .hero__promo-sub {
+    display: none;
+  }
+}
+
+/* Celular bajito de pie */
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .hero__promo {
+    padding-block: 5rem 7.6rem;
+  }
+
+  .hero__promo-cuerpo {
+    gap: 1rem;
+  }
+
+  .hero__promo-tarjetas {
+    width: min(60vw, 26svh);
+  }
+
+  .hero__promo-tag {
+    margin-bottom: 0.4rem;
+  }
+
+  .hero__promo-titulo {
+    font-size: 1.35rem;
+  }
+
+  .hero__promo-boton {
+    margin-top: 0.9rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.98rem;
+  }
+
+  .hero__puntos {
+    bottom: 5rem;
+  }
+}
+
+/* Celular acostado */
+@media (max-height: 620px) and (min-aspect-ratio: 1/1) {
+  .hero__promo {
+    padding-block: 5rem 6.4rem;
+  }
+
+  .hero__promo-tarjetas {
+    width: min(30vw, 46svh);
+  }
+
+  .hero__promo-titulo {
+    font-size: clamp(1.4rem, 3.4vw, 2rem);
+  }
+
+  .hero__promo-boton {
+    margin-top: 1rem;
+    padding: 0.75rem 1.5rem;
+  }
+
+  .hero__puntos {
+    bottom: 4.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero--carrusel .hero__lamina {
+    transition: none;
+  }
+}
