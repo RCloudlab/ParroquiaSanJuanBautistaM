@@ -1,4 +1,4 @@
-import { ENLACE_CORTO, type DisenoTarjeta, type MensajeTarjeta } from '../data/tarjetaNavidad';
+import type { DisenoTarjeta, MensajeTarjeta } from '../data/tarjetaNavidad';
 
 // Dibuja la tarjeta navideña en un <canvas>. Todo ocurre en el navegador:
 // la foto de la familia nunca se sube a ningún servidor.
@@ -50,6 +50,45 @@ const SANS = '"Lato", "Helvetica Neue", Arial, sans-serif';
 /** Carga las tipografías del sitio antes de dibujar (si no, el canvas
  *  usaría la de respaldo en el primer trazo). */
 export async function cargarFuentes() {
+  await Promise.all([cargarTipografias(), cargarLogo()]);
+}
+
+// Logo de la parroquia: es lo único que lleva el pie de la tarjeta.
+let logo: HTMLImageElement | null = null;
+const logosTenidos = new Map<string, HTMLCanvasElement>();
+
+function cargarLogo() {
+  return new Promise<void>(listo => {
+    if (logo) { listo(); return; }
+    const img = new Image();
+    img.onload = () => { logo = img; listo(); };
+    img.onerror = () => listo(); // sin logo la tarjeta se dibuja igual
+    img.src = '/logo.png';
+  });
+}
+
+/** Dibuja el logo centrado en `cx`, con `alto` px y teñido de `color`
+ *  (el archivo es de un solo tono; se pinta con el color de cada diseño). */
+function dibujarLogo(ctx: CanvasRenderingContext2D, cx: number, y: number, alto: number, color: string) {
+  if (!logo) return;
+  let tenido = logosTenidos.get(color);
+  if (!tenido) {
+    tenido = document.createElement('canvas');
+    tenido.width = logo.naturalWidth;
+    tenido.height = logo.naturalHeight;
+    const t = tenido.getContext('2d');
+    if (!t) return;
+    t.drawImage(logo, 0, 0);
+    t.globalCompositeOperation = 'source-in';
+    t.fillStyle = color;
+    t.fillRect(0, 0, tenido.width, tenido.height);
+    logosTenidos.set(color, tenido);
+  }
+  const ancho = alto * (logo.naturalWidth / logo.naturalHeight);
+  ctx.drawImage(tenido, cx - ancho / 2, y, ancho, alto);
+}
+
+async function cargarTipografias() {
   if (!document.fonts?.load) return;
   await Promise.all([
     document.fonts.load(`700 80px ${SERIF}`),
@@ -298,47 +337,43 @@ function dibujarTextoSuperior(ctx: CanvasRenderingContext2D, datos: DatosTarjeta
   espaciado(ctx, '0px');
 
   ctx.fillStyle = d.texto;
-  ctx.font = 'italic 600 82px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('¡Feliz Navidad!', cx, 150);
+  ctx.font = 'italic 600 68px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('¡Feliz Navidad!', cx, 136);
 
   const apellido = datos.apellido.trim();
   ctx.fillStyle = d.acento;
-  let tam = 40;
+  let tam = 32;
   const firma = apellido ? `Familia ${apellido}` : 'Con cariño para ti';
   do {
     ctx.font = `700 ${tam}px ${SERIF}`;
     if (ctx.measureText(firma).width <= 900) break;
     tam -= 2;
-  } while (tam > 26);
-  ctx.fillText(firma, cx, 222);
+  } while (tam > 22);
+  ctx.fillText(firma, cx, 192);
 
   ctx.strokeStyle = d.acento;
   ctx.globalAlpha = 0.55;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 95, 243);
-  ctx.lineTo(cx + 95, 243);
+  ctx.moveTo(cx - 95, 212);
+  ctx.lineTo(cx + 95, 212);
   ctx.stroke();
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = d.texto;
-  const oracion = ajustarOracion(ctx, mensaje.texto, 900, mensaje.cita ? 2 : 3, 37, 30, size => `400 ${size}px ${SANS}`);
-  oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 287 + i * 39, 900));
+  const oracion = ajustarOracion(ctx, mensaje.texto, 860, 3, 30, 26, size => `400 ${size}px ${SANS}`);
+  oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 254 + i * 35, 860));
   if (mensaje.cita) {
     ctx.fillStyle = d.acento;
-    ctx.font = `700 24px ${SANS}`;
-    ctx.fillText(mensaje.cita.toUpperCase(), cx, 396);
+    ctx.font = `700 20px ${SANS}`;
+    ctx.fillText(mensaje.cita.toUpperCase(), cx, 254 + oracion.lineas.length * 35);
   }
   ctx.restore();
 
-  // Pie sobre la ilustración, separado del texto principal.
+  // Pie sobre la ilustración: solo el logo de la parroquia.
   ctx.fillStyle = d.id === 'belen-cielo' ? 'rgba(7, 27, 73, 0.82)' : 'rgba(248, 234, 212, 0.88)';
-  ctx.fillRect(0, 1273, ANCHO, 77);
-  ctx.fillStyle = d.texto;
-  ctx.font = `700 20px ${SANS}`;
-  ctx.fillText('Parroquia San Juan Bautista · Maravatío', cx, 1308);
-  ctx.font = `400 18px ${SANS}`;
-  ctx.fillText(ENLACE_CORTO, cx, 1336);
+  ctx.fillRect(0, 1262, ANCHO, 88);
+  dibujarLogo(ctx, cx, 1270, 72, d.texto);
 }
 
 function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
@@ -394,58 +429,54 @@ function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarj
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = d.acento;
   espaciado(ctx, '6px');
-  ctx.font = `700 24px ${SANS}`;
+  ctx.font = `700 22px ${SANS}`;
   ctx.fillText('NAVIDAD EN FAMILIA', cx, 949);
   espaciado(ctx, '0px');
 
   ctx.fillStyle = d.texto;
-  ctx.font = 'italic 600 82px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('¡Feliz Navidad!', cx, 1038);
+  ctx.font = 'italic 600 68px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('¡Feliz Navidad!', cx, 1022);
 
   const apellido = datos.apellido.trim();
   if (apellido) {
     ctx.fillStyle = d.acento;
-    let tam = 40;
+    let tam = 32;
     do {
       ctx.font = `700 ${tam}px ${SERIF}`;
       if (ctx.measureText(`Familia ${apellido}`).width <= 900) break;
       tam -= 2;
-    } while (tam > 25);
-    ctx.fillText(`Familia ${apellido}`, cx, 1113);
+    } while (tam > 22);
+    ctx.fillText(`Familia ${apellido}`, cx, 1078);
   } else {
     ctx.fillStyle = d.acento;
-    ctx.font = `600 34px ${SERIF}`;
-    ctx.fillText('Con cariño para ti', cx, 1113);
+    ctx.font = `600 28px ${SERIF}`;
+    ctx.fillText('Con cariño para ti', cx, 1078);
   }
 
   ctx.strokeStyle = d.acento;
   ctx.globalAlpha = oscuro ? 0.8 : 0.55;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 72, 1142);
-  ctx.lineTo(cx + 72, 1142);
+  ctx.moveTo(cx - 72, 1100);
+  ctx.lineTo(cx + 72, 1100);
   ctx.stroke();
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = d.texto;
-  const oracion = ajustarOracion(ctx, mensaje.texto, 890, mensaje.cita ? 2 : 3, 38, 30, tam => `400 ${tam}px ${SANS}`);
-  oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 1190 + i * 40, 890));
+  const oracion = ajustarOracion(ctx, mensaje.texto, 860, mensaje.cita ? 2 : 3, 30, 26, tam => `400 ${tam}px ${SANS}`);
+  oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 1142 + i * 35, 860));
 
   if (mensaje.cita) {
     ctx.fillStyle = d.acento;
-    ctx.font = `700 25px ${SANS}`;
+    ctx.font = `700 20px ${SANS}`;
     espaciado(ctx, '2px');
-    ctx.fillText(mensaje.cita.toUpperCase(), cx, 1281);
+    ctx.fillText(mensaje.cita.toUpperCase(), cx, 1142 + oracion.lineas.length * 35);
     espaciado(ctx, '0px');
   }
   ctx.restore();
 
-  ctx.fillStyle = d.suave;
-  ctx.font = `700 19px ${SANS}`;
-  ctx.fillText('Parroquia San Juan Bautista · Maravatío', cx, 1314);
-  ctx.fillStyle = d.acento;
-  ctx.font = `400 18px ${SANS}`;
-  ctx.fillText(ENLACE_CORTO, cx, 1339);
+  // Pie: solo el logo de la parroquia.
+  dibujarLogo(ctx, cx, 1256, 76, d.texto);
 }
 
 export function dibujarTarjeta(canvas: HTMLCanvasElement, datos: DatosTarjeta) {
@@ -493,8 +524,8 @@ export function dibujarTarjeta(canvas: HTMLCanvasElement, datos: DatosTarjeta) {
   // Encabezado
   ctx.fillStyle = d.acento;
   espaciado(ctx, '4px');
-  ctx.font = `700 74px ${SERIF}`;
-  ctx.fillText('Feliz Navidad', cx, 178);
+  ctx.font = `700 62px ${SERIF}`;
+  ctx.fillText('Feliz Navidad', cx, 172);
   espaciado(ctx, '0px');
 
   dibujarFoto(ctx, datos);
@@ -505,17 +536,17 @@ export function dibujarTarjeta(canvas: HTMLCanvasElement, datos: DatosTarjeta) {
   const apellido = datos.apellido.trim() || 'Tu familia';
   ctx.fillStyle = d.acento;
   espaciado(ctx, '10px');
-  ctx.font = `700 27px ${SANS}`;
+  ctx.font = `700 23px ${SANS}`;
   ctx.fillText(datos.apellido.trim() ? 'CON CARIÑO, LA FAMILIA' : 'CON CARIÑO DE', cx, 850);
   espaciado(ctx, '2px');
 
-  let tam = 88;
+  let tam = 70;
   ctx.fillStyle = d.texto;
   do {
     ctx.font = `700 ${tam}px ${SERIF}`;
     tam -= 4;
-  } while (ctx.measureText(apellido).width > 900 && tam > 36);
-  ctx.fillText(apellido, cx, 936);
+  } while (ctx.measureText(apellido).width > 900 && tam > 30);
+  ctx.fillText(apellido, cx, 926);
   espaciado(ctx, '0px');
 
   // Divisor con estrella
@@ -523,33 +554,28 @@ export function dibujarTarjeta(canvas: HTMLCanvasElement, datos: DatosTarjeta) {
   ctx.fillStyle = d.acento;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 190, 974);
-  ctx.lineTo(cx - 28, 974);
-  ctx.moveTo(cx + 28, 974);
-  ctx.lineTo(cx + 190, 974);
+  ctx.moveTo(cx - 190, 962);
+  ctx.lineTo(cx - 28, 962);
+  ctx.moveTo(cx + 28, 962);
+  ctx.lineTo(cx + 190, 962);
   ctx.stroke();
-  estrella(ctx, cx, 974, 15);
+  estrella(ctx, cx, 962, 15);
 
   // Oración: prioridad de lectura y ajuste completo dentro del espacio disponible.
   ctx.fillStyle = d.texto;
-  const oracion = ajustarOracion(ctx, `«${datos.mensaje.texto}»`, 860, 4, 42, 32, tam => `italic 400 ${tam}px ${SANS}`);
-  const inicio = datos.mensaje.cita ? 1033 : 1046;
-  oracion.lineas.forEach((l, i) => ctx.fillText(l, cx, inicio + i * 46, 860));
+  const oracion = ajustarOracion(ctx, `«${datos.mensaje.texto}»`, 820, 3, 34, 28, tam => `italic 400 ${tam}px ${SANS}`);
+  const inicio = 1016;
+  oracion.lineas.forEach((l, i) => ctx.fillText(l, cx, inicio + i * 39, 820));
 
   if (datos.mensaje.cita) {
     ctx.fillStyle = d.acento;
     espaciado(ctx, '3px');
-    ctx.font = `700 28px ${SANS}`;
-    ctx.fillText(datos.mensaje.cita.toUpperCase(), cx, 1223);
+    ctx.font = `700 22px ${SANS}`;
+    ctx.fillText(datos.mensaje.cita.toUpperCase(), cx, inicio + oracion.lineas.length * 39 + 2);
     espaciado(ctx, '0px');
   }
   ctx.restore();
 
-  // Pie: parroquia + enlace para crear la propia
-  ctx.fillStyle = d.suave;
-  ctx.font = `700 20px ${SANS}`;
-  ctx.fillText('Parroquia San Juan Bautista · Maravatío', cx, 1253);
-  ctx.fillStyle = d.acento;
-  ctx.font = `400 20px ${SANS}`;
-  ctx.fillText(`Crea la tuya en ${ENLACE_CORTO}`, cx, 1293);
+  // Pie: solo el logo de la parroquia.
+  dibujarLogo(ctx, cx, 1182, 96, d.texto);
 }

@@ -553,8 +553,8 @@ export default function NavidadPage() {
               <cite>Lucas 2, 11</cite>
             </p>
             <p className="nav__cierre-texto">
-              Cada tarjeta lleva este enlace para que quien la reciba pueda crear la de su
-              familia. También puedes enviarlo directamente:
+              Comparte este enlace para que tus familiares y amigos también puedan crear la
+              tarjeta de su familia:
             </p>
             <button type="button" className="nav__enlace" onClick={copiarEnlace}>
               <Link2 size={16} /> {ENLACE_CORTO}
