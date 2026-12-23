@@ -13,7 +13,7 @@ const ESTRELLAS = Array.from({ length: 14 }, (_, i) => ({
 /** Banner que lleva al creador de tarjetas navideñas. Mismo lenguaje visual de
  *  la página de destino: cielo nocturno, estrellas y un detalle dorado. */
 export default function NavidadPromo() {
-  // Antes del 24 de diciembre el banner solo anuncia: la página muestra la
+  // Antes de que abran (ver tarjetasAbiertas) el banner solo anuncia: la página muestra la
   // cuenta regresiva.
   const abiertas = tarjetasAbiertas();
   return (

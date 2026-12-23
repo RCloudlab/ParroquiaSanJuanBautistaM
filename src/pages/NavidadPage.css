@@ -793,3 +793,399 @@
     animation: none !important;
   }
 }
+
+/* ─── Pasos en acordeón ───
+   Solo un paso abierto a la vez; al terminarlo se cierra y queda su resumen.
+   Letras y botones grandes: está pensado para que lo use una persona mayor. */
+.nav__paso {
+  padding: 0;
+  overflow: hidden;
+  scroll-margin-top: 96px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.nav__paso--abierto {
+  border-color: var(--nv-gold-dim);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+}
+
+.nav__paso-encabezado {
+  margin: 0;
+  font: inherit;
+}
+
+.nav__paso-boton {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 84px;
+  padding: 1rem 1.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav__paso-boton:focus-visible {
+  outline: 2px solid var(--nv-gold-bright);
+  outline-offset: -3px;
+  border-radius: 18px;
+}
+
+.nav__paso-icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid var(--nv-gold-dim);
+  background: rgba(232, 200, 116, 0.08);
+  color: var(--nv-gold-bright);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.nav__paso--abierto .nav__paso-icono {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--nv-gold-bright), var(--nv-gold));
+  color: #241a06;
+}
+
+.nav__paso--hecho:not(.nav__paso--abierto) .nav__paso-icono {
+  border-color: transparent;
+  background: #2f9e6b;
+  color: #fff;
+}
+
+.nav__paso-textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.nav__paso-num {
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nv-gold);
+}
+
+.nav__paso-nombre {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.nav__paso-resumen {
+  overflow: hidden;
+  font-size: 1.05rem;
+  color: var(--nv-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav__paso--hecho .nav__paso-resumen {
+  color: var(--nv-text);
+}
+
+.nav__paso-accion {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--nv-gold-bright);
+}
+
+.nav__paso-flecha {
+  transform: rotate(180deg);
+}
+
+.nav__paso-cuerpo {
+  padding: 0.3rem 1.25rem 1.4rem;
+  animation: nav-paso-abre 0.3s ease both;
+}
+
+@keyframes nav-paso-abre {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.nav__paso-ayuda {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: var(--nv-text);
+}
+
+/* Botón «Continuar» al final de un paso */
+.nav__seguir {
+  width: 100%;
+  margin-top: 1.2rem;
+}
+
+.nav__paso .nav__btn--grande {
+  min-height: 60px;
+  font-size: 1.15rem;
+}
+
+.nav__paso .nav__subir {
+  min-height: 84px;
+}
+
+.nav__paso .nav__subir strong {
+  font-size: 1.2rem;
+}
+
+.nav__paso .nav__subir small,
+.nav__paso .nav__privado {
+  font-size: 1rem;
+}
+
+.nav__paso .nav__campo input {
+  padding: 1.05rem 0;
+  font-size: 1.3rem;
+}
+
+.nav__paso .nav__campo-prefijo {
+  font-size: 1.1rem;
+}
+
+.nav__paso .nav__diseno {
+  font-size: 1rem;
+  color: var(--nv-text);
+}
+
+.nav__paso .nav__mensaje {
+  padding: 1rem 1.1rem;
+}
+
+.nav__paso .nav__mensaje strong {
+  font-size: 1.15rem;
+}
+
+.nav__paso .nav__mensaje span {
+  font-size: 1.1rem;
+}
+
+/* Ya no hay lista con scroll propio: todas las oraciones a la vista */
+.nav__paso .nav__mensajes {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+
+/* Opciones avanzadas, plegadas para no estorbar */
+.nav__detalles {
+  margin-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.nav__detalles summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-top: 0.4rem;
+  color: var(--nv-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav__detalles summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav__detalles summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.nav__detalles[open] summary::after {
+  content: '–';
+}
+
+.nav__detalles summary:focus-visible {
+  outline: 2px solid var(--nv-gold-bright);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.nav__detalles .nav__ajustes:first-of-type {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 0;
+}
+
+.nav__detalles .nav__foto-ilustrada {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.nav__detalles--invitacion {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.nav__detalles--invitacion .nav__invitacion {
+  margin-top: 0.6rem;
+}
+
+.nav__paso .nav__acciones {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.nav__paso .nav__acciones .nav__btn--grande {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.nav__paso .nav__aviso {
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .nav__paso {
+    padding: 0;
+  }
+
+  .nav__paso-boton {
+    gap: 0.8rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .nav__paso-icono {
+    width: 48px;
+    height: 48px;
+  }
+
+  .nav__paso-cuerpo {
+    padding: 0.2rem 1rem 1.2rem;
+  }
+
+  .nav__paso .nav__disenos {
+    gap: 0.7rem;
+  }
+
+  .nav__paso .nav__diseno {
+    font-size: 0.95rem;
+  }
+}
+
+/* En celular la vista previa se queda fija arriba, pequeña, para ver al
+   instante cómo cambia la tarjeta con cada elección. */
+@media (max-width: 699px) {
+  .nav__vista {
+    position: sticky;
+    top: var(--nav-alto-barra, 68px);
+    z-index: 5;
+    max-width: none;
+    margin: 0 -1.5rem;
+    padding: 0.7rem 0;
+    background: linear-gradient(180deg, var(--nv-bg) 82%, transparent);
+    /* Tapa el hueco de arriba cuando la barra del menú se esconde. */
+    box-shadow: 0 -90px 0 var(--nv-bg);
+  }
+
+  .nav__lienzo {
+    width: auto;
+    height: 30vh;
+    min-height: 190px;
+    margin: 0 auto;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--nv-gold-dim);
+  }
+
+  .nav__vista-nota {
+    display: none;
+  }
+
+  .nav__paso {
+    scroll-margin-top: calc(var(--nav-alto-barra, 68px) + max(30vh, 190px) + 2rem);
+  }
+}
+
+/* ─── Acomodo según la pantalla ───
+   · Celular de pie (< 700px): una columna, vista previa fija arriba (regla anterior).
+   · Tableta de pie (700–900px): dos columnas, vista previa fija a la izquierda.
+   · Celular acostado (poca altura): dos columnas; la vista previa ocupa el alto. */
+.nav__controles,
+.nav__vista {
+  min-width: 0;
+}
+
+/* Las miniaturas ilustradas no llevan el arco de las de «foto protagonista». */
+.nav__diseno-muestra--ilustrada::before {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* minmax(0, …): el contenido nunca ensancha la columna más que la pantalla */
+  .nav__taller {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* La corona flotante tapaba los botones del creador en pantallas chicas. */
+  body:has(.nav__crear) .corona-flotante {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 900px) {
+  .nav__taller {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .nav__vista {
+    position: sticky;
+    top: 96px;
+    max-width: none;
+    margin: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .nav__taller {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .nav__vista {
+    position: sticky;
+    top: 78px;
+    z-index: 5;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .nav__lienzo {
+    width: auto;
+    height: calc(100vh - 96px);
+    min-height: 0;
+    margin: 0;
+    border-radius: 10px;
+  }
+
+  .nav__vista-nota {
+    display: none;
+  }
+
+  .nav__paso {
+    scroll-margin-top: 84px;
+  }
+}

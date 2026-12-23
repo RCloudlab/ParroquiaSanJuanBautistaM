@@ -39,11 +39,14 @@ export function temporadaActual(hoy = new Date()): Temporada | null {
 
 export const esTemporadaNavidad = (hoy = new Date()) => temporadaActual(hoy)?.tipo === 'navidad';
 
-/** Las tarjetas navideñas se abren en Nochebuena y siguen hasta Reyes. */
+/** Las tarjetas navideñas se abren el 23 de diciembre, un día antes de
+ *  Nochebuena (para que las familias lleguen a la cena con su tarjeta ya
+ *  hecha), y siguen hasta Reyes. Los adornos de Navidad sí esperan al 24. */
 export function tarjetasAbiertas(hoy = new Date()) {
   // Para revisar la página antes de tiempo: añadir ?adelanto a la dirección.
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('adelanto')) return true;
-  return esTemporadaNavidad(hoy);
+  const valor = (hoy.getMonth() + 1) * 100 + hoy.getDate();
+  return valor >= 1223 || valor <= 106;
 }
 
 /** Próximo 24 de diciembre (a medianoche), para la cuenta regresiva. */

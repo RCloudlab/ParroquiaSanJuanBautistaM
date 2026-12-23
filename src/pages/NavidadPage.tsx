@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, Camera, Check, ChevronDown, Copy, Download, ImagePlus, Link2, Lock, MessageCircle, RotateCcw, Share2, Shuffle, Sparkles,
+  ArrowLeft, ArrowRight, BookOpenText, Camera, Check, ChevronDown, Copy, Download, ImagePlus, Link2, Lock, MessageCircle,
+  Palette, Pencil, RotateCcw, Send, Share2, SlidersHorizontal, Sparkles, Users,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -29,6 +30,44 @@ function nombreArchivo(apellido: string) {
   return `navidad-familia${slug ? `-${slug}` : ''}.png`;
 }
 
+const TOTAL_PASOS = 5;
+
+/**
+ * Un paso del creador, en acordeón: solo uno está abierto a la vez. Al
+ * terminar un paso se cierra solo (queda su resumen con una palomita) y se
+ * abre el siguiente, para que la persona vea una sola cosa por hacer. Tocar
+ * el encabezado de un paso lo vuelve a abrir para cambiarlo.
+ */
+function Paso({ n, icono, titulo, resumen, hecho, abierto, onAlternar, children }: {
+  n: number;
+  icono: ReactNode;
+  titulo: string;
+  resumen: string;
+  hecho: boolean;
+  abierto: boolean;
+  onAlternar: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section id={`paso-${n}`} className={`nav__paso reveal${abierto ? ' nav__paso--abierto' : ''}${hecho ? ' nav__paso--hecho' : ''}`}>
+      <h2 className="nav__paso-encabezado">
+        <button type="button" className="nav__paso-boton" aria-expanded={abierto} aria-controls={`paso-${n}-cuerpo`} onClick={onAlternar}>
+          <span className="nav__paso-icono" aria-hidden="true">{hecho && !abierto ? <Check size={26} strokeWidth={3} /> : icono}</span>
+          <span className="nav__paso-textos">
+            <span className="nav__paso-num">Paso {n} de {TOTAL_PASOS}</span>
+            <span className="nav__paso-nombre">{titulo}</span>
+            {!abierto && <span className="nav__paso-resumen">{resumen}</span>}
+          </span>
+          <span className="nav__paso-accion" aria-hidden="true">
+            {abierto ? <ChevronDown size={22} className="nav__paso-flecha" /> : hecho ? <><Pencil size={15} /> Cambiar</> : <ChevronDown size={22} />}
+          </span>
+        </button>
+      </h2>
+      {abierto && <div id={`paso-${n}-cuerpo`} className="nav__paso-cuerpo">{children}</div>}
+    </section>
+  );
+}
+
 // Página /eventos/navidad: creador de tarjetas navideñas. Cada familia sube
 // su foto, escribe su apellido, elige diseño y oración, y comparte la
 // tarjeta; la imagen lleva el enlace para que quien la reciba cree la suya.
@@ -46,10 +85,32 @@ export default function NavidadPage() {
   const [encuadre, setEncuadre] = useState<Encuadre>(ENCUADRE_INICIAL);
   const [posicion, setPosicion] = useState<PosicionTarjeta>(POSICION_INICIAL);
   const [disenoId, setDisenoId] = useState(DISENOS[0].id);
-  const [mensajeId, setMensajeId] = useState(MENSAJES[0].id);
+  // La oración inicial es al azar: así no todas las tarjetas salen con la misma.
+  const [mensajeId, setMensajeId] = useState(() => MENSAJES[Math.floor(Math.random() * MENSAJES.length)].id);
   const [fuentes, setFuentes] = useState(false);
   const [errorFoto, setErrorFoto] = useState('');
   const [aviso, setAviso] = useState('');
+  // Acordeón: qué paso está abierto y cuáles ya se completaron.
+  const [pasoAbierto, setPasoAbierto] = useState<number | null>(1);
+  const [hechos, setHechos] = useState<number[]>([]);
+
+  /** Cierra el paso `n` como completado y abre el siguiente. */
+  const terminarPaso = useCallback((n: number) => {
+    setHechos(h => (h.includes(n) ? h : [...h, n]));
+    setPasoAbierto(n < TOTAL_PASOS ? n + 1 : null);
+  }, []);
+  const alternarPaso = (n: number) => setPasoAbierto(actual => (actual === n ? null : n));
+
+  // Al cambiar de paso, se acerca el que se abrió (no al entrar a la página).
+  const primerPaso = useRef(true);
+  useEffect(() => {
+    if (primerPaso.current) { primerPaso.current = false; return; }
+    if (pasoAbierto === null) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`paso-${pasoAbierto}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pasoAbierto]);
 
   const diseno = DISENOS.find(d => d.id === disenoId) ?? DISENOS[0];
   const mensaje = MENSAJES.find(m => m.id === mensajeId) ?? MENSAJES[0];
@@ -105,6 +166,7 @@ export default function NavidadPage() {
       urlFoto.current = url;
       setEncuadre(ENCUADRE_INICIAL);
       setFoto(img);
+      terminarPaso(1);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -206,16 +268,15 @@ export default function NavidadPage() {
     }
   };
 
-  const otraOracion = () => {
-    const i = MENSAJES.findIndex(m => m.id === mensajeId);
-    setMensajeId(MENSAJES[(i + 1) % MENSAJES.length].id);
-  };
-
   return (
     <>
       <Seo
         titulo="Tarjeta navideña de tu familia"
         descripcion="Crea en un minuto la tarjeta navideña de tu familia: sube tu foto, escribe tu apellido, elige un diseño y una oración, y compártela."
+        imagen="/navidad/vista-crear.jpg"
+        imagenAlt="La Sagrada Familia junto al Niño Jesús bajo la estrella de Belén"
+        imagenAncho={1200}
+        imagenAlto={630}
       />
       <Navbar />
       <main className="nav">
@@ -293,91 +354,115 @@ export default function NavidadPage() {
               <p className="nav__vista-nota">Así se verá tu tarjeta</p>
             </div>
 
-            {/* Controles */}
+            {/* Controles: cinco pasos en acordeón */}
             <div className="nav__controles">
-              <div className="nav__paso reveal">
-                <h2 className="nav__paso-titulo"><span>1</span> Tu foto familiar</h2>
-                <input
-                  ref={inputFotoRef}
-                  type="file"
-                  accept="image/*"
-                  className="nav__input-foto"
-                  onChange={elegirFoto}
-                  aria-label="Elegir la foto de tu familia"
-                />
+              <input
+                ref={inputFotoRef}
+                type="file"
+                accept="image/*"
+                className="nav__input-foto"
+                onChange={elegirFoto}
+                aria-label="Elegir la foto de tu familia"
+              />
+
+              <Paso
+                n={1} icono={<Camera size={26} />} titulo="Tu foto familiar"
+                resumen={foto ? 'Foto lista' : hechos.includes(1) ? 'Sin foto' : 'Elige una foto de tu familia'}
+                hecho={hechos.includes(1)} abierto={pasoAbierto === 1} onAlternar={() => alternarPaso(1)}
+              >
                 <button type="button" className="nav__subir" onClick={() => inputFotoRef.current?.click()}>
-                  {foto ? <Camera size={22} /> : <ImagePlus size={22} />}
+                  {foto ? <Camera size={30} /> : <ImagePlus size={30} />}
                   <span>
                     <strong>{foto ? 'Cambiar la foto' : 'Elegir una foto'}</strong>
                     <small>De tu galería o tomada en este momento</small>
                   </span>
                 </button>
-                {diseno.ilustracion && <p className="nav__foto-ilustrada">Tu foto aparecerá en un retrato pequeño junto al pesebre, dejando al Niño Jesús como protagonista.</p>}
                 {errorFoto && <p className="nav__error" role="alert">{errorFoto}</p>}
                 <p className="nav__privado">
-                  <Lock size={13} /> Tu foto no se sube a ningún lado: la tarjeta se crea aquí, en tu dispositivo.
+                  <Lock size={15} /> Tu foto no se sube a ningún lado: la tarjeta se crea aquí, en tu dispositivo.
                 </p>
 
-                {foto && (
-                  <div className="nav__ajustes">
-                    <label>
-                      Acercar
-                      <input
-                        type="range" min={1} max={2.5} step={0.01} value={encuadre.zoom}
-                        onChange={e => setEncuadre(enc => ({ ...enc, zoom: Number(e.target.value) }))}
-                      />
+                <details className="nav__detalles">
+                  <summary><SlidersHorizontal size={17} /> Acomodar la foto y el texto (opcional)</summary>
+                  {diseno.ilustracion && <p className="nav__foto-ilustrada">Tu foto aparece en un retrato pequeño junto al pesebre, dejando al Niño Jesús como protagonista.</p>}
+                  {foto && (
+                    <div className="nav__ajustes">
+                      <label>
+                        Acercar
+                        <input
+                          type="range" min={1} max={2.5} step={0.01} value={encuadre.zoom}
+                          onChange={e => setEncuadre(enc => ({ ...enc, zoom: Number(e.target.value) }))}
+                        />
+                      </label>
+                      <label>
+                        Mover a los lados
+                        <input
+                          type="range" min={-1} max={1} step={0.01} value={encuadre.x}
+                          onChange={e => setEncuadre(enc => ({ ...enc, x: Number(e.target.value) }))}
+                        />
+                      </label>
+                      <label>
+                        Subir o bajar
+                        <input
+                          type="range" min={-1} max={1} step={0.01} value={encuadre.y}
+                          onChange={e => setEncuadre(enc => ({ ...enc, y: Number(e.target.value) }))}
+                        />
+                      </label>
+                    </div>
+                  )}
+                  <div className="nav__ajustes nav__ajustes--posicion">
+                    <div className="nav__ajustes-cabecera">
+                      <strong>Posición en la tarjeta</strong>
+                      <button type="button" onClick={() => setPosicion(POSICION_INICIAL)}><RotateCcw size={14} /> Restablecer</button>
+                    </div>
+                    <label>Foto: izquierda o derecha
+                      <input type="range" min={-1} max={1} step={0.05} value={posicion.fotoX} onChange={e => setPosicion(p => ({ ...p, fotoX: Number(e.target.value) }))} />
                     </label>
-                    <label>
-                      Mover a los lados
-                      <input
-                        type="range" min={-1} max={1} step={0.01} value={encuadre.x}
-                        onChange={e => setEncuadre(enc => ({ ...enc, x: Number(e.target.value) }))}
-                      />
+                    <label>Foto: arriba o abajo
+                      <input type="range" min={-1} max={diseno.disposicion === 'superior' ? 0 : 1} step={0.05} value={diseno.disposicion === 'superior' ? Math.min(0, posicion.fotoY) : posicion.fotoY} onChange={e => setPosicion(p => ({ ...p, fotoY: Number(e.target.value) }))} />
                     </label>
-                    <label>
-                      Subir o bajar
-                      <input
-                        type="range" min={-1} max={1} step={0.01} value={encuadre.y}
-                        onChange={e => setEncuadre(enc => ({ ...enc, y: Number(e.target.value) }))}
-                      />
+                    <label>Texto: posición vertical
+                      <input type="range" min={-1} max={diseno.disposicion === 'superior' ? 1 : 0} step={0.05} value={diseno.disposicion === 'superior' ? posicion.textoY : Math.min(0, posicion.textoY)} onChange={e => setPosicion(p => ({ ...p, textoY: Number(e.target.value) }))} />
                     </label>
                   </div>
-                )}
-                <div className="nav__ajustes nav__ajustes--posicion">
-                  <div className="nav__ajustes-cabecera">
-                    <strong>Posición en la tarjeta</strong>
-                    <button type="button" onClick={() => setPosicion(POSICION_INICIAL)}><RotateCcw size={14} /> Restablecer</button>
-                  </div>
-                  <label>Foto: izquierda o derecha
-                    <input type="range" min={-1} max={1} step={0.05} value={posicion.fotoX} onChange={e => setPosicion(p => ({ ...p, fotoX: Number(e.target.value) }))} />
-                  </label>
-                  <label>Foto: arriba o abajo
-                    <input type="range" min={-1} max={diseno.disposicion === 'superior' ? 0 : 1} step={0.05} value={diseno.disposicion === 'superior' ? Math.min(0, posicion.fotoY) : posicion.fotoY} onChange={e => setPosicion(p => ({ ...p, fotoY: Number(e.target.value) }))} />
-                  </label>
-                  <label>Texto: posición vertical
-                    <input type="range" min={-1} max={diseno.disposicion === 'superior' ? 1 : 0} step={0.05} value={diseno.disposicion === 'superior' ? posicion.textoY : Math.min(0, posicion.textoY)} onChange={e => setPosicion(p => ({ ...p, textoY: Number(e.target.value) }))} />
-                  </label>
-                </div>
-              </div>
+                </details>
 
-              <div className="nav__paso reveal">
-                <h2 className="nav__paso-titulo"><span>2</span> Escribe el apellido de tu familia</h2>
-                <label className="nav__campo">
-                  <span className="nav__campo-prefijo">Familia</span>
-                  <input
-                    type="text"
-                    value={apellido}
-                    onChange={e => setApellido(e.target.value)}
-                    placeholder="Vega Espinoza"
-                    maxLength={36}
-                    autoComplete="family-name"
-                    aria-label="Apellido de tu familia"
-                  />
-                </label>
-              </div>
+                <button type="button" className={`nav__btn nav__btn--grande nav__seguir ${foto ? 'nav__btn--gold' : 'nav__btn--contorno'}`} onClick={() => terminarPaso(1)}>
+                  {foto ? 'Continuar' : 'Seguir sin foto'} <ArrowRight size={19} />
+                </button>
+              </Paso>
 
-              <div className="nav__paso reveal">
-                <h2 className="nav__paso-titulo"><span>3</span> Elige un diseño</h2>
+              <Paso
+                n={2} icono={<Users size={26} />} titulo="El apellido de tu familia"
+                resumen={apellido.trim() ? `Familia ${apellido.trim()}` : hechos.includes(2) ? 'Sin apellido' : 'Escribe tu apellido'}
+                hecho={hechos.includes(2)} abierto={pasoAbierto === 2} onAlternar={() => alternarPaso(2)}
+              >
+                <form onSubmit={e => { e.preventDefault(); terminarPaso(2); }}>
+                  <label className="nav__campo">
+                    <span className="nav__campo-prefijo">Familia</span>
+                    <input
+                      type="text"
+                      value={apellido}
+                      onChange={e => setApellido(e.target.value)}
+                      placeholder="Vega Espinoza"
+                      maxLength={36}
+                      autoComplete="family-name"
+                      enterKeyHint="next"
+                      aria-label="Apellido de tu familia"
+                    />
+                  </label>
+                  <button type="submit" className="nav__btn nav__btn--gold nav__btn--grande nav__seguir">
+                    Continuar <ArrowRight size={19} />
+                  </button>
+                </form>
+              </Paso>
+
+              <Paso
+                n={3} icono={<Palette size={26} />} titulo="Elige un diseño"
+                resumen={hechos.includes(3) ? diseno.nombre : 'Toca el pesebre que más te guste'}
+                hecho={hechos.includes(3)} abierto={pasoAbierto === 3} onAlternar={() => alternarPaso(3)}
+              >
+                <p className="nav__paso-ayuda">Toca el que más te guste.</p>
                 <div className="nav__disenos" role="group" aria-label="Diseño de la tarjeta">
                   {DISENOS.map(d => (
                     <button
@@ -385,10 +470,14 @@ export default function NavidadPage() {
                       type="button"
                       aria-pressed={d.id === disenoId}
                       className={`nav__diseno${d.id === disenoId ? ' nav__diseno--activo' : ''}`}
-                      onClick={() => { setDisenoId(d.id); setPosicion(p => ({ ...p, fotoY: d.disposicion === 'superior' ? Math.min(0, p.fotoY) : p.fotoY, textoY: d.disposicion === 'superior' ? p.textoY : Math.min(0, p.textoY) })); }}
+                      onClick={() => {
+                        setDisenoId(d.id);
+                        setPosicion(p => ({ ...p, fotoY: d.disposicion === 'superior' ? Math.min(0, p.fotoY) : p.fotoY, textoY: d.disposicion === 'superior' ? p.textoY : Math.min(0, p.textoY) }));
+                        terminarPaso(3);
+                      }}
                     >
                       <span
-                        className={`nav__diseno-muestra nav__diseno-muestra--${d.id}`}
+                        className={`nav__diseno-muestra nav__diseno-muestra--${d.id}${d.ilustracion ? ' nav__diseno-muestra--ilustrada' : ''}`}
                         style={{ background: d.ilustracion ? `url(${d.ilustracion}) center / cover no-repeat` : `linear-gradient(180deg, ${d.fondo[0]}, ${d.fondo[1]})`, borderColor: d.acento, color: d.acento }}
                       >
                         {!d.ilustracion && <span className="nav__diseno-motivo" aria-hidden="true">✦</span>}
@@ -399,15 +488,14 @@ export default function NavidadPage() {
                     </button>
                   ))}
                 </div>
-              </div>
+              </Paso>
 
-              <div className="nav__paso reveal">
-                <div className="nav__paso-cabecera">
-                  <h2 className="nav__paso-titulo"><span>4</span> Elige una oración</h2>
-                  <button type="button" className="nav__otra" onClick={otraOracion}>
-                    <Shuffle size={14} /> Otra
-                  </button>
-                </div>
+              <Paso
+                n={4} icono={<BookOpenText size={26} />} titulo="Elige una oración"
+                resumen={hechos.includes(4) ? mensaje.titulo : 'Toca la bendición que quieras enviar'}
+                hecho={hechos.includes(4)} abierto={pasoAbierto === 4} onAlternar={() => alternarPaso(4)}
+              >
+                <p className="nav__paso-ayuda">Toca la que quieras enviar.</p>
                 <div className="nav__mensajes" role="group" aria-label="Oración de la tarjeta">
                   {MENSAJES.map(m => (
                     <button
@@ -415,7 +503,7 @@ export default function NavidadPage() {
                       type="button"
                       aria-pressed={m.id === mensajeId}
                       className={`nav__mensaje${m.id === mensajeId ? ' nav__mensaje--activo' : ''}`}
-                      onClick={() => setMensajeId(m.id)}
+                      onClick={() => { setMensajeId(m.id); terminarPaso(4); }}
                     >
                       <strong>{m.titulo}</strong>
                       <span>{m.texto}</span>
@@ -423,27 +511,36 @@ export default function NavidadPage() {
                     </button>
                   ))}
                 </div>
-              </div>
+              </Paso>
 
-              <div className="nav__acciones reveal">
-                <a className="nav__btn nav__btn--whatsapp nav__btn--grande" href={enlaceWhatsApp} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={19} /> Enviar mensaje por WhatsApp
-                </a>
-                <button type="button" className="nav__btn nav__btn--gold nav__btn--grande" onClick={compartir}>
-                  <Share2 size={18} /> Compartir imagen con foto
-                </button>
-                <button type="button" className="nav__btn nav__btn--contorno" onClick={descargar}>
-                  <Download size={16} /> Guardar imagen
-                </button>
-                <div className="nav__invitacion">
-                  <p>{textoInvitacion}</p>
-                  <p className="nav__invitacion-ayuda">WhatsApp prepara el texto y el enlace. Para enviar también tu foto, usa «Compartir imagen con foto» en tu teléfono o adjunta la imagen guardada.</p>
-                  <button type="button" className="nav__btn nav__btn--contorno" onClick={copiarInvitacion}>
-                    <Copy size={16} /> Copiar invitación
+              <Paso
+                n={5} icono={<Send size={26} />} titulo="Envía tu tarjeta"
+                resumen="Compártela o guárdala en tu teléfono"
+                hecho={false} abierto={pasoAbierto === 5} onAlternar={() => alternarPaso(5)}
+              >
+                <div className="nav__acciones">
+                  <button type="button" className="nav__btn nav__btn--gold nav__btn--grande" onClick={compartir}>
+                    <Share2 size={20} /> Compartir mi tarjeta
                   </button>
+                  <button type="button" className="nav__btn nav__btn--contorno nav__btn--grande" onClick={descargar}>
+                    <Download size={20} /> Guardar la imagen
+                  </button>
+                  <a className="nav__btn nav__btn--whatsapp nav__btn--grande" href={enlaceWhatsApp} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle size={20} /> Enviar solo el mensaje por WhatsApp
+                  </a>
+                  <p className="nav__aviso" role="status" aria-live="polite">{aviso}</p>
+                  <details className="nav__detalles nav__detalles--invitacion">
+                    <summary><Copy size={17} /> Ver el mensaje que se envía</summary>
+                    <div className="nav__invitacion">
+                      <p>{textoInvitacion}</p>
+                      <p className="nav__invitacion-ayuda">WhatsApp prepara el texto y el enlace. Para enviar también tu foto, usa «Compartir mi tarjeta» en tu teléfono o adjunta la imagen guardada.</p>
+                      <button type="button" className="nav__btn nav__btn--contorno" onClick={copiarInvitacion}>
+                        <Copy size={16} /> Copiar invitación
+                      </button>
+                    </div>
+                  </details>
                 </div>
-                <p className="nav__aviso" role="status" aria-live="polite">{aviso}</p>
-              </div>
+              </Paso>
             </div>
           </div>
         </section>

@@ -36,6 +36,9 @@ export interface DisenoTarjeta {
 
 export const DISENOS: DisenoTarjeta[] = [
   { id: 'belen-ilustrado', nombre: 'Belén bajo la estrella', fondo: ['#0c2a64', '#081d46'], acento: '#f3ce77', texto: '#ffffff', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/belen-azul.webp' },
+  { id: 'vitral', nombre: 'Vitral de Nochebuena', fondo: ['#081d46', '#03072a'], acento: '#ffd477', texto: '#fff9ed', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/vitral.webp' },
+  { id: 'abrazo', nombre: 'Abrazo en acuarela', fondo: ['#fff1db', '#fcebd5'], acento: '#853729', texto: '#493026', suave: '#704738', adorno: 'acebo', ilustracion: '/navidad/abrazo.webp' },
+  { id: 'camino', nombre: 'Camino a Belén', fondo: ['#123821', '#092515'], acento: '#ffda8c', texto: '#fff9e9', suave: '#e6efda', adorno: 'acebo', ilustracion: '/navidad/camino.webp' },
   { id: 'pesebre-acuarela', nombre: 'Pesebre en acuarela', fondo: ['#f7ebd5', '#f0dfbe'], acento: '#345440', texto: '#284032', suave: '#755c46', adorno: 'acebo', ilustracion: '/navidad/belen-acuarela.webp' },
   { id: 'belen-retablo', nombre: 'Retablo de Navidad', fondo: ['#19383a', '#6b0912'], acento: '#f4d58a', texto: '#fff7e8', suave: '#f1d9bd', adorno: 'nochebuenas', ilustracion: '/navidad/belen-retablo.webp' },
   { id: 'belen-papel', nombre: 'Belén de papel', fondo: ['#1b3044', '#f5e3c4'], acento: '#355443', texto: '#2e4138', suave: '#655446', adorno: 'acebo', ilustracion: '/navidad/belen-papel.webp' },

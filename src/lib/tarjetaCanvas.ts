@@ -362,7 +362,9 @@ function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarj
     ctx.shadowColor = 'rgba(7, 15, 30, 0.55)';
     ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 10;
-    ctx.fillStyle = ['belen-ilustrado', 'belen-retablo', 'belen-cielo'].includes(d.id) ? '#0a214c' : '#f9efdc';
+    ctx.fillStyle = ['vitral', 'camino', 'abrazo'].includes(d.id)
+      ? d.fondo[1]
+      : ['belen-ilustrado', 'belen-retablo', 'belen-cielo'].includes(d.id) ? '#0a214c' : '#f9efdc';
     trazarArco(ctx, x - 8, y - 8, w + 16, h + 16);
     ctx.fill();
     ctx.restore();
@@ -384,7 +386,7 @@ function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarj
     return;
   }
 
-  const oscuro = d.id === 'belen-ilustrado' || d.id === 'belen-retablo';
+  const oscuro = ['belen-ilustrado', 'belen-retablo', 'vitral', 'camino'].includes(d.id);
   const cx = ANCHO / 2;
   ctx.save();
   ctx.translate(0, Math.min(0, datos.posicion.textoY) * 18);

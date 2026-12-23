@@ -4,7 +4,7 @@ import { tarjetasAbiertas } from '../lib/temporada';
 
 /**
  * Deja pasar a las páginas de tarjetas navideñas solo cuando están abiertas
- * (del 24 de diciembre al 6 de enero, ver lib/temporada.ts). Antes muestra
+ * (del 23 de diciembre al 6 de enero, ver lib/temporada.ts). Antes muestra
  * la cuenta regresiva; al llegar la fecha abre sin recargar la página.
  */
 export default function PuertaNavidad({ children }: { children: ReactNode }) {
