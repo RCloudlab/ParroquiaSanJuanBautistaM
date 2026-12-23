@@ -1,4 +1,5 @@
 import type { DisenoTarjeta, MensajeTarjeta } from '../data/tarjetaNavidad';
+import { componerTexto, fuenteCss, medidorDeCanvas, partirParejo, zonaDeTexto } from './textoTarjeta';
 
 // Dibuja la tarjeta navideña en un <canvas>. Todo ocurre en el navegador:
 // la foto de la familia nunca se sube a ningún servidor.
@@ -313,19 +314,8 @@ function dibujarFoto(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
 
 /** Parte el texto en renglones que quepan en `ancho`. */
 function renglones(ctx: CanvasRenderingContext2D, texto: string, ancho: number) {
-  const lineas: string[] = [];
-  let actual = '';
-  for (const palabra of texto.split(/\s+/)) {
-    const prueba = actual ? `${actual} ${palabra}` : palabra;
-    if (ctx.measureText(prueba).width > ancho && actual) {
-      lineas.push(actual);
-      actual = palabra;
-    } else {
-      actual = prueba;
-    }
-  }
-  if (actual) lineas.push(actual);
-  return lineas;
+  // Renglones parejos: sin una palabra sola en el último.
+  return partirParejo(texto, ancho, t => ctx.measureText(t).width);
 }
 
 /** Ajusta la oración antes de dibujarla; nunca corta palabras ni elimina texto. */
@@ -348,12 +338,15 @@ function ajustarOracion(
   return { lineas: renglones(ctx, texto, ancho), tam: minimo };
 }
 
-function dibujarTextoSuperior(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
-  const { diseno: d, mensaje } = datos;
+/** Texto de las tarjetas ilustradas, acomodado en el hueco que deja cada
+ *  imagen (ver lib/textoTarjeta.ts, que comparte la tarjeta virtual). */
+function dibujarTextoIlustrado(ctx: CanvasRenderingContext2D, datos: DatosTarjeta, zona: [number, number]) {
+  const { diseno: d } = datos;
   const cx = ANCHO / 2;
-  const bordado = d.bordado;
+  const cosido = Boolean(d.bordado);
+  // Letra «bordada»: trama de hilo en lugar de color liso.
   const hilo = (color: string) => {
-    if (!bordado) return color;
+    if (!cosido) return color;
     const muestra = document.createElement('canvas');
     muestra.width = muestra.height = 6;
     const pincel = muestra.getContext('2d')!;
@@ -367,82 +360,58 @@ function dibujarTextoSuperior(ctx: CanvasRenderingContext2D, datos: DatosTarjeta
     }
     return ctx.createPattern(muestra, 'repeat') ?? color;
   };
-  const acento = hilo(d.acento);
-  const texto = hilo(d.texto);
+  const colores = { acento: hilo(d.acento), texto: hilo(d.texto) };
+  const composicion = componerTexto(medidorDeCanvas(ctx), d, datos.mensaje, datos.apellido, zona);
+
   ctx.save();
-  if (bordado) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (cosido) {
     ctx.shadowColor = '#150d07';
     ctx.shadowBlur = 3;
     ctx.shadowOffsetY = 2;
+  } else {
+    // Halo del color de fondo: separa la letra de la ilustración.
+    ctx.shadowColor = d.disposicion === 'superior' ? d.fondo[0] : d.fondo[1];
+    ctx.shadowBlur = 14;
   }
-  ctx.translate(0, datos.posicion.textoY * 22);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
 
-  ctx.fillStyle = acento;
-  ctx.font = `700 25px ${SANS}`;
-  espaciado(ctx, '5px');
-  ctx.fillText('NAVIDAD EN FAMILIA', cx, 64);
+  for (const linea of composicion.lineas) {
+    ctx.font = fuenteCss(linea);
+    espaciado(ctx, `${linea.espaciado}px`);
+    ctx.fillStyle = colores[linea.color];
+    if (cosido && linea.parte === 'titulo') {
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#af743a';
+      ctx.strokeText(linea.texto, cx, linea.centro);
+      ctx.fillText(linea.texto, cx, linea.centro);
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#fff4cf';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 2]);
+      ctx.strokeText(linea.texto, cx, linea.centro);
+      ctx.restore();
+    } else {
+      ctx.fillText(linea.texto, cx, linea.centro);
+    }
+  }
   espaciado(ctx, '0px');
 
-  ctx.fillStyle = texto;
-  ctx.font = 'italic 600 68px "Cormorant Garamond", Georgia, serif';
-  if (bordado) {
-    ctx.save();
-    ctx.font = 'bold italic 76px Georgia, serif';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#af743a';
-    ctx.strokeText('¡Feliz Navidad!', cx, 136);
-    ctx.fillText('¡Feliz Navidad!', cx, 136);
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = '#fff4cf';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 2]);
-    ctx.strokeText('¡Feliz Navidad!', cx, 136);
-    ctx.restore();
-  } else {
-    ctx.fillText('¡Feliz Navidad!', cx, 136);
-  }
-
-  const apellido = datos.apellido.trim();
-  ctx.fillStyle = acento;
-  let tam = 32;
-  const firma = apellido ? `Familia ${apellido}` : 'Con cariño para ti';
-  do {
-    ctx.font = `700 ${tam}px ${SERIF}`;
-    if (ctx.measureText(firma).width <= 900) break;
-    tam -= 2;
-  } while (tam > 22);
-  ctx.fillText(firma, cx, 192);
-
   ctx.strokeStyle = d.acento;
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.7;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 95, 212);
-  ctx.lineTo(cx + 95, 212);
-  if (bordado) ctx.setLineDash([7, 4]);
+  ctx.moveTo(cx - composicion.regla.ancho / 2, composicion.regla.y);
+  ctx.lineTo(cx + composicion.regla.ancho / 2, composicion.regla.y);
+  if (cosido) ctx.setLineDash([7, 4]);
   ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = texto;
-  const oracion = ajustarOracion(ctx, mensaje.texto, 860, 3, 30, 26, size => `${bordado ? 700 : 400} ${size}px ${SANS}`);
-  oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 254 + i * 35, 860));
-  if (mensaje.cita) {
-    ctx.fillStyle = acento;
-    ctx.font = `700 20px ${SANS}`;
-    ctx.fillText(mensaje.cita.toUpperCase(), cx, 254 + oracion.lineas.length * 35);
-  }
   ctx.restore();
-
-  // Pie: solo el logo de la parroquia, directamente sobre la ilustración
-  // (sin franja de color).
-  dibujarLogoSobreImagen(ctx, cx, 1258, 80);
 }
 
 function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarjeta) {
-  const { diseno: d, ilustracion, mensaje, foto, encuadre } = datos;
+  const { diseno: d, ilustracion, foto, encuadre } = datos;
   if (ilustracion) ctx.drawImage(ilustracion, 0, 0, ANCHO, ALTO);
   else {
     ctx.fillStyle = d.fondo[0];
@@ -481,67 +450,23 @@ function dibujarTarjetaIlustrada(ctx: CanvasRenderingContext2D, datos: DatosTarj
     ctx.stroke();
   }
 
-  if (d.disposicion === 'superior') {
-    dibujarTextoSuperior(ctx, datos);
-    return;
-  }
-
-  const oscuro = ['belen-ilustrado', 'belen-retablo', 'vitral', 'camino', 'oro'].includes(d.id);
   const cx = ANCHO / 2;
+  const superior = d.disposicion === 'superior';
+  let zona = zonaDeTexto(d);
+  // Con retrato de la familia, el texto de abajo empieza después de él.
+  if (!superior && foto && foto.naturalWidth > 0) {
+    const marco = marcoFoto(d, datos.posicion);
+    zona = [Math.max(zona[0], Math.min(marco.y + marco.h + 20, zona[1] - 270)), zona[1]];
+  }
+
   ctx.save();
-  ctx.translate(0, Math.min(0, datos.posicion.textoY) * 18);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = d.acento;
-  espaciado(ctx, '6px');
-  ctx.font = `700 22px ${SANS}`;
-  ctx.fillText('NAVIDAD EN FAMILIA', cx, 949);
-  espaciado(ctx, '0px');
-
-  ctx.fillStyle = d.texto;
-  ctx.font = 'italic 600 68px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('¡Feliz Navidad!', cx, 1022);
-
-  const apellido = datos.apellido.trim();
-  if (apellido) {
-    ctx.fillStyle = d.acento;
-    let tam = 32;
-    do {
-      ctx.font = `700 ${tam}px ${SERIF}`;
-      if (ctx.measureText(`Familia ${apellido}`).width <= 900) break;
-      tam -= 2;
-    } while (tam > 22);
-    ctx.fillText(`Familia ${apellido}`, cx, 1078);
-  } else {
-    ctx.fillStyle = d.acento;
-    ctx.font = `600 28px ${SERIF}`;
-    ctx.fillText('Con cariño para ti', cx, 1078);
-  }
-
-  ctx.strokeStyle = d.acento;
-  ctx.globalAlpha = oscuro ? 0.8 : 0.55;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - 72, 1100);
-  ctx.lineTo(cx + 72, 1100);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = d.texto;
-  const oracion = ajustarOracion(ctx, mensaje.texto, 860, mensaje.cita ? 2 : 3, 30, 26, tam => `400 ${tam}px ${SANS}`);
-  oracion.lineas.forEach((linea, i) => ctx.fillText(linea, cx, 1142 + i * 35, 860));
-
-  if (mensaje.cita) {
-    ctx.fillStyle = d.acento;
-    ctx.font = `700 20px ${SANS}`;
-    espaciado(ctx, '2px');
-    ctx.fillText(mensaje.cita.toUpperCase(), cx, 1142 + oracion.lineas.length * 35);
-    espaciado(ctx, '0px');
-  }
+  ctx.translate(0, superior ? datos.posicion.textoY * 22 : Math.min(0, datos.posicion.textoY) * 18);
+  dibujarTextoIlustrado(ctx, datos, zona);
   ctx.restore();
 
-  // Pie: solo el logo de la parroquia.
-  dibujarLogo(ctx, cx, 1256, 76, d.texto);
+  // Pie: solo el logo de la parroquia (sobre la ilustración si el texto va arriba).
+  if (superior) dibujarLogoSobreImagen(ctx, cx, 1258, 80);
+  else dibujarLogo(ctx, cx, 1262, 72, d.texto);
 }
 
 export function dibujarTarjeta(canvas: HTMLCanvasElement, datos: DatosTarjeta) {
@@ -598,11 +523,12 @@ export function dibujarTarjeta(canvas: HTMLCanvasElement, datos: DatosTarjeta) {
   // Familia
   ctx.save();
   ctx.translate(0, Math.min(0, datos.posicion.textoY) * 18);
-  const apellido = datos.apellido.trim() || 'Tu familia';
+  // «Feliz Navidad · te desea la familia …» (o, sin apellido, un deseo general)
+  const apellido = datos.apellido.trim() || 'Para ti y tu familia';
   ctx.fillStyle = d.acento;
   espaciado(ctx, '10px');
   ctx.font = `700 23px ${SANS}`;
-  ctx.fillText(datos.apellido.trim() ? 'CON CARIÑO, LA FAMILIA' : 'CON CARIÑO DE', cx, 850);
+  ctx.fillText(datos.apellido.trim() ? 'TE DESEA LA FAMILIA' : 'CON TODO NUESTRO CARIÑO', cx, 850);
   espaciado(ctx, '2px');
 
   let tam = 70;

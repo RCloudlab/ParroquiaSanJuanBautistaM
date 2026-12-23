@@ -39,26 +39,29 @@ export interface DisenoTarjeta {
   disposicion?: 'superior' | 'inferior';
   fotoIzquierda?: boolean;
   bordado?: boolean;
+  /** Hueco que la ilustración deja libre para el texto: [arriba, abajo] en
+   *  px de la tarjeta (1080 × 1350). El texto se centra y crece dentro. */
+  zona?: [number, number];
 }
 
 export const DISENOS: DisenoTarjeta[] = [
-  { id: 'barro-familia', nombre: 'Familia de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro-familia.webp', disposicion: 'superior', fotoIzquierda: true },
-  { id: 'luna', nombre: 'Luna de oro', fondo: ['#330326', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/luna.webp', disposicion: 'superior', fotoIzquierda: true },
-  { id: 'talavera', nombre: 'Belén de talavera', fondo: ['#fff8e6', '#fff8e6'], acento: '#164989', texto: '#112c59', suave: '#385372', adorno: 'estrellas', ilustracion: '/navidad/talavera.webp', disposicion: 'superior', fotoIzquierda: true },
-  { id: 'bordado', nombre: 'Navidad bordada', fondo: ['#053638', '#053638'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/bordado.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true },
-  { id: 'crochet', nombre: 'Navidad a crochet', fondo: ['#490814', '#490814'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/crochet.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true },
-  { id: 'fieltro', nombre: 'Esfera de Navidad', fondo: ['#071329', '#071329'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/fieltro.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true },
-  { id: 'barro', nombre: 'Nacimiento de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro.webp' },
-  { id: 'oro', nombre: 'Trazos de oro', fondo: ['#43062d', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/oro.webp' },
-  { id: 'belen-ilustrado', nombre: 'Belén bajo la estrella', fondo: ['#0c2a64', '#081d46'], acento: '#f3ce77', texto: '#ffffff', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/belen-azul.webp' },
-  { id: 'vitral', nombre: 'Vitral de Nochebuena', fondo: ['#081d46', '#03072a'], acento: '#ffd477', texto: '#fff9ed', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/vitral.webp' },
-  { id: 'abrazo', nombre: 'Abrazo en acuarela', fondo: ['#fff1db', '#fcebd5'], acento: '#853729', texto: '#493026', suave: '#704738', adorno: 'acebo', ilustracion: '/navidad/abrazo.webp' },
-  { id: 'camino', nombre: 'Camino a Belén', fondo: ['#123821', '#092515'], acento: '#ffda8c', texto: '#fff9e9', suave: '#e6efda', adorno: 'acebo', ilustracion: '/navidad/camino.webp' },
-  { id: 'pesebre-acuarela', nombre: 'Pesebre en acuarela', fondo: ['#f7ebd5', '#f0dfbe'], acento: '#345440', texto: '#284032', suave: '#755c46', adorno: 'acebo', ilustracion: '/navidad/belen-acuarela.webp' },
-  { id: 'belen-retablo', nombre: 'Retablo de Navidad', fondo: ['#19383a', '#6b0912'], acento: '#f4d58a', texto: '#fff7e8', suave: '#f1d9bd', adorno: 'nochebuenas', ilustracion: '/navidad/belen-retablo.webp' },
-  { id: 'belen-papel', nombre: 'Belén de papel', fondo: ['#1b3044', '#f5e3c4'], acento: '#355443', texto: '#2e4138', suave: '#655446', adorno: 'acebo', ilustracion: '/navidad/belen-papel.webp' },
-  { id: 'belen-cielo', nombre: 'Cielo de Belén', fondo: ['#071b49', '#152c53'], acento: '#f4d58a', texto: '#fff9ec', suave: '#e1e7f0', adorno: 'estrellas', ilustracion: '/navidad/belen-cielo.webp', disposicion: 'superior' },
-  { id: 'belen-pergamino', nombre: 'Pesebre de pergamino', fondo: ['#f8ead4', '#eed7b8'], acento: '#315548', texto: '#34463a', suave: '#705b48', adorno: 'acebo', ilustracion: '/navidad/belen-pergamino.webp', disposicion: 'superior' },
+  { id: 'barro-familia', nombre: 'Familia de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro-familia.webp', disposicion: 'superior', fotoIzquierda: true, zona: [50, 470] },
+  { id: 'luna', nombre: 'Luna de oro', fondo: ['#330326', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/luna.webp', disposicion: 'superior', fotoIzquierda: true, zona: [50, 440] },
+  { id: 'talavera', nombre: 'Belén de talavera', fondo: ['#fff8e6', '#fff8e6'], acento: '#164989', texto: '#112c59', suave: '#385372', adorno: 'estrellas', ilustracion: '/navidad/talavera.webp', disposicion: 'superior', fotoIzquierda: true, zona: [50, 430] },
+  { id: 'bordado', nombre: 'Navidad bordada', fondo: ['#053638', '#053638'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/bordado.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true, zona: [45, 382] },
+  { id: 'crochet', nombre: 'Navidad a crochet', fondo: ['#490814', '#490814'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/crochet.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true, zona: [45, 348] },
+  { id: 'fieltro', nombre: 'Esfera de Navidad', fondo: ['#071329', '#071329'], acento: '#ffda8a', texto: '#fff7e4', suave: '#f7e6c9', adorno: 'nochebuenas', ilustracion: '/navidad/fieltro.webp', disposicion: 'superior', fotoIzquierda: true, bordado: true, zona: [50, 335] },
+  { id: 'barro', nombre: 'Nacimiento de barro', fondo: ['#fff1d2', '#ffedc6'], acento: '#883516', texto: '#412317', suave: '#67442e', adorno: 'acebo', ilustracion: '/navidad/barro.webp', zona: [835, 1250] },
+  { id: 'oro', nombre: 'Trazos de oro', fondo: ['#43062d', '#330326'], acento: '#ffdb8a', texto: '#fff4de', suave: '#f7dfcf', adorno: 'estrellas', ilustracion: '/navidad/oro.webp', zona: [915, 1250] },
+  { id: 'belen-ilustrado', nombre: 'Belén bajo la estrella', fondo: ['#0c2a64', '#081d46'], acento: '#f3ce77', texto: '#ffffff', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/belen-azul.webp', zona: [950, 1250] },
+  { id: 'vitral', nombre: 'Vitral de Nochebuena', fondo: ['#081d46', '#03072a'], acento: '#ffd477', texto: '#fff9ed', suave: '#d9e4fa', adorno: 'estrellas', ilustracion: '/navidad/vitral.webp', zona: [870, 1250] },
+  { id: 'abrazo', nombre: 'Abrazo en acuarela', fondo: ['#fff1db', '#fcebd5'], acento: '#853729', texto: '#493026', suave: '#704738', adorno: 'acebo', ilustracion: '/navidad/abrazo.webp', zona: [955, 1250] },
+  { id: 'camino', nombre: 'Camino a Belén', fondo: ['#123821', '#092515'], acento: '#ffda8c', texto: '#fff9e9', suave: '#e6efda', adorno: 'acebo', ilustracion: '/navidad/camino.webp', zona: [870, 1250] },
+  { id: 'pesebre-acuarela', nombre: 'Pesebre en acuarela', fondo: ['#f7ebd5', '#f0dfbe'], acento: '#345440', texto: '#284032', suave: '#755c46', adorno: 'acebo', ilustracion: '/navidad/belen-acuarela.webp', zona: [935, 1250] },
+  { id: 'belen-retablo', nombre: 'Retablo de Navidad', fondo: ['#19383a', '#6b0912'], acento: '#f4d58a', texto: '#fff7e8', suave: '#f1d9bd', adorno: 'nochebuenas', ilustracion: '/navidad/belen-retablo.webp', zona: [950, 1250] },
+  { id: 'belen-papel', nombre: 'Belén de papel', fondo: ['#1b3044', '#f5e3c4'], acento: '#355443', texto: '#2e4138', suave: '#655446', adorno: 'acebo', ilustracion: '/navidad/belen-papel.webp', zona: [985, 1250] },
+  { id: 'belen-cielo', nombre: 'Cielo de Belén', fondo: ['#071b49', '#152c53'], acento: '#f4d58a', texto: '#fff9ec', suave: '#e1e7f0', adorno: 'estrellas', ilustracion: '/navidad/belen-cielo.webp', disposicion: 'superior', zona: [50, 390] },
+  { id: 'belen-pergamino', nombre: 'Pesebre de pergamino', fondo: ['#f8ead4', '#eed7b8'], acento: '#315548', texto: '#34463a', suave: '#705b48', adorno: 'acebo', ilustracion: '/navidad/belen-pergamino.webp', disposicion: 'superior', zona: [50, 385] },
   { id: 'belen',      nombre: 'Noche de Belén', fondo: ['#0a1030', '#1c2356'], acento: '#f2d68c', texto: '#ffffff', suave: '#c7cff0', adorno: 'estrellas' },
   { id: 'nochebuena', nombre: 'Nochebuena',     fondo: ['#8a1422', '#4d0a13'], acento: '#f5d98f', texto: '#fff8ec', suave: '#f3d2c8', adorno: 'nochebuenas' },
   { id: 'pino',       nombre: 'Pino nevado',    fondo: ['#12493a', '#082c22'], acento: '#f2d68c', texto: '#fbfff8', suave: '#cfe5d8', adorno: 'nieve' },

@@ -1,9 +1,36 @@
-import { useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import Seo from '../components/Seo';
 import { DISENOS, MENSAJES, vistaDeDiseno } from '../data/tarjetaNavidad';
+import { cargarFuentes } from '../lib/tarjetaCanvas';
+import { componerTexto, fraseTarjeta, medidorDeCanvas, type ComposicionTexto, type LineaTexto } from '../lib/textoTarjeta';
 import './NavidadVirtual.css';
+
+// Unidad de la tarjeta: 1 = un píxel de la imagen de 1080 de ancho.
+const u = (n: number) => `calc(${n.toFixed(2)} * var(--u))`;
+
+// Un renglón del texto, en el mismo lugar y tamaño que en la imagen.
+function Renglon({ linea }: { linea: LineaTexto }) {
+  const estilo: CSSProperties = {
+    top: u(linea.centro - linea.caja / 2),
+    height: u(linea.caja),
+    lineHeight: u(linea.caja),
+    fontFamily: linea.familia,
+    fontSize: u(linea.tam),
+    fontWeight: linea.peso,
+    fontStyle: linea.estilo,
+    letterSpacing: u(linea.espaciado),
+    color: `var(--virtual-${linea.color})`,
+  };
+  switch (linea.parte) {
+    case 'entrada': return <span className="navidad-virtual__etiqueta" style={estilo}>{linea.texto}</span>;
+    case 'titulo': return <h1 style={estilo}>{linea.texto}</h1>;
+    case 'firma': return <p className="navidad-virtual__firma" style={estilo}>{linea.texto}</p>;
+    case 'cita': return <cite style={estilo}>{linea.texto}</cite>;
+    default: return <p className="navidad-virtual__oracion" style={estilo}>{linea.texto}</p>;
+  }
+}
 
 // Luces que titilan sobre la tarjeta (posiciones fijas: render estable).
 const BRILLOS = Array.from({ length: 22 }, (_, i) => ({
@@ -65,6 +92,25 @@ export default function NavidadVirtual() {
       ? `url(${elegido.ilustracion})`
       : `linear-gradient(180deg, ${elegido.fondo[0]}, ${elegido.fondo[1]})`,
   } as CSSProperties;
+  const frase = fraseTarjeta(datos.familia);
+
+  // Tarjetas ilustradas: el texto se acomoda igual que en la imagen. Hace
+  // falta medir con las tipografías ya cargadas, así que se calcula en el
+  // navegador (en el HTML prerenderizado va el texto sin acomodar).
+  const [composicion, setComposicion] = useState<{ clave: string; texto: ComposicionTexto } | null>(null);
+  const clave = `${elegido.id}|${oracion.id}|${datos.familia}`;
+  useEffect(() => {
+    if (plano) return;
+    let vigente = true;
+    cargarFuentes().then(() => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!vigente || !ctx) return;
+      setComposicion({ clave, texto: componerTexto(medidorDeCanvas(ctx), elegido, oracion, datos.familia) });
+    });
+    return () => { vigente = false; };
+  }, [clave, plano, elegido, oracion, datos.familia]);
+  const texto = !plano && composicion?.clave === clave ? composicion.texto : null;
+
   const clases = `navidad-virtual${superior ? ' navidad-virtual--superior' : ''}${plano ? ' navidad-virtual--plano' : ''}`;
 
   return (
@@ -83,6 +129,12 @@ export default function NavidadVirtual() {
         {/* Fondo: la misma ilustración, desenfocada, para llenar la pantalla */}
         <div className="navidad-virtual__fondo" aria-hidden="true" />
 
+        {/* La estrella que se enciende antes de descubrir la tarjeta */}
+        <svg className="navidad-virtual__lucero" viewBox="-100 -100 200 200" aria-hidden="true">
+          <path d="M0-96 9-9 96 0 9 9 0 96-9 9-96 0-9-9Z" />
+          <path d="M0-52 6-6 52 0 6 6 0 52-6 6-52 0-6-6Z" transform="rotate(45)" opacity="0.6" />
+        </svg>
+
         <article className="navidad-virtual__tarjeta">
           <div className="navidad-virtual__escena">
             {elegido.ilustracion
@@ -96,14 +148,21 @@ export default function NavidadVirtual() {
           </div>
           <div className="navidad-virtual__resplandor" aria-hidden="true" />
 
-          <div className="navidad-virtual__mensaje" data-bordado={elegido.bordado}>
-            <span className="navidad-virtual__etiqueta">Navidad en familia</span>
-            <h1>¡Feliz Navidad!</h1>
-            <p className="navidad-virtual__firma">{datos.familia ? `Familia ${datos.familia}` : 'Con cariño para ti'}</p>
-            <span className="navidad-virtual__linea" aria-hidden="true" />
-            <p className="navidad-virtual__oracion">{oracion.texto}</p>
-            {oracion.cita && <cite>{oracion.cita}</cite>}
-          </div>
+          {texto ? (
+            <div className="navidad-virtual__mensaje navidad-virtual__mensaje--compuesto" data-bordado={elegido.bordado}>
+              {texto.lineas.map((linea, i) => <Renglon key={i} linea={linea} />)}
+              <span className="navidad-virtual__linea" aria-hidden="true" style={{ top: u(texto.regla.y - 1), width: u(texto.regla.ancho), marginLeft: u(-texto.regla.ancho / 2) }} />
+            </div>
+          ) : (
+            <div className={`navidad-virtual__mensaje${plano ? '' : ' navidad-virtual__mensaje--espera'}`} data-bordado={elegido.bordado}>
+              <span className="navidad-virtual__etiqueta">{frase.entrada}</span>
+              <h1>¡Feliz Navidad!</h1>
+              <p className="navidad-virtual__firma">{frase.firma}</p>
+              <span className="navidad-virtual__linea" aria-hidden="true" />
+              <p className="navidad-virtual__oracion">{oracion.texto}</p>
+              {oracion.cita && <cite>{oracion.cita}</cite>}
+            </div>
+          )}
 
           <span className="navidad-virtual__logo" role="img" aria-label="Parroquia San Juan Bautista, Maravatío"><i /></span>
 
