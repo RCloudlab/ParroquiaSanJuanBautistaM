@@ -18,7 +18,8 @@ export default function Eventos({ comoPagina = false }: { comoPagina?: boolean }
   const [eventos, setEventos] = useState<EventoRow[] | null>(null);
   const [abierto, setAbierto] = useState<EventoRow | null>(null);
   const temporada = temporadaActual();
-  const velasAdviento = temporada?.tipo === 'adviento' ? temporada.velas : temporada?.tipo === 'navidad' ? 4 : 0;
+  // La corona solo se anuncia durante el Adviento; al llegar la Navidad se quita.
+  const velasAdviento = temporada?.tipo === 'adviento' ? temporada.velas : null;
 
   useEffect(() => {
     let vivo = true;
@@ -61,11 +62,13 @@ export default function Eventos({ comoPagina = false }: { comoPagina?: boolean }
       </div>
 
       <div className="section-container" style={{ paddingTop: '3rem' }}>
-        <Link className="eventos__adviento" to="/eventos/adviento">
-          <span className="eventos__adviento-corona" aria-hidden="true"><Corona velas={velasAdviento} fps={30} /></span>
-          <span className="eventos__adviento-texto"><small>Camino a la Navidad</small><strong>Enciende la corona de Adviento</strong><span>Conoce su significado y mira crecer la luz cada domingo.</span></span>
-          <ArrowRight size={24} aria-hidden="true" />
-        </Link>
+        {velasAdviento !== null && (
+          <Link className="eventos__adviento" to="/eventos/adviento">
+            <span className="eventos__adviento-corona" aria-hidden="true"><Corona velas={velasAdviento} fps={30} /></span>
+            <span className="eventos__adviento-texto"><small>Camino a la Navidad</small><strong>Enciende la corona de Adviento</strong><span>Conoce su significado y mira crecer la luz cada domingo.</span></span>
+            <ArrowRight size={24} aria-hidden="true" />
+          </Link>
+        )}
         <NavidadPromo />
 
         {eventos === null ? (

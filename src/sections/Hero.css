@@ -529,3 +529,229 @@
     transition: none;
   }
 }
+
+/* ─── Lámina de felicitación (tiempo de Navidad) ─────────────────────────── */
+/* El Nacimiento va fundido con el cielo: el fondo es el color del borde de
+   la ilustración. Acostado: imagen a la derecha y texto a la izquierda.
+   De pie: la imagen ocupa el ancho y el texto va en su parte lisa. */
+.hero__fiesta {
+  --cielo: #031236;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 6rem 5rem 7.5rem;
+  background: var(--cielo);
+  overflow: hidden;
+}
+
+.hero__fiesta--belen-azul {
+  --cielo: #011446;
+}
+
+.hero__fiesta-img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: 62%;
+  object-fit: cover;
+  object-position: center bottom;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 26%);
+  mask-image: linear-gradient(to right, transparent, #000 26%);
+}
+
+.hero__fiesta--belen-azul .hero__fiesta-img {
+  object-position: center top;
+}
+
+.hero__fiesta-texto {
+  position: relative;
+  width: min(46%, 560px);
+  margin-left: max(0px, calc((100vw - 1240px) / 2));
+  text-align: left;
+}
+
+.hero__fiesta-entrada {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e8c874;
+}
+
+.hero__fiesta-titulo {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.08;
+  color: #fff3d4;
+  text-shadow: 0 3px 22px rgba(0,0,0,0.5);
+  text-wrap: balance;
+}
+
+.hero__fiesta-linea {
+  width: 96px;
+  height: 2px;
+  margin: 1.3rem 0;
+  background: linear-gradient(90deg, #e8c874, transparent);
+}
+
+.hero__fiesta-cita p {
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.55;
+  color: rgba(250,248,245,0.94);
+  text-wrap: balance;
+}
+
+.hero__fiesta-cita cite {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e8c874;
+}
+
+.hero__fiesta-firma {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  color: rgba(250,248,245,0.8);
+}
+
+.hero__fiesta-boton {
+  border: none;
+  cursor: pointer;
+}
+
+/* De pie */
+@media (max-aspect-ratio: 1/1) {
+  .hero__fiesta {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 7rem 1.4rem 0;
+  }
+
+  .hero__fiesta-img {
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: 78%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%);
+    mask-image: linear-gradient(to bottom, transparent, #000 20%);
+  }
+
+  .hero__fiesta-texto {
+    width: 100%;
+    max-width: 520px;
+    margin: 0;
+    text-align: center;
+  }
+
+  .hero__fiesta-titulo {
+    font-size: clamp(1.8rem, 8vw, 3rem);
+  }
+
+  .hero__fiesta-linea {
+    margin: 0.9rem auto;
+    background: linear-gradient(90deg, transparent, #e8c874, transparent);
+  }
+
+  .hero__fiesta-firma {
+    margin-top: 0.9rem;
+  }
+
+  .hero__fiesta-boton {
+    margin-top: 1.1rem;
+  }
+
+  /* Reyes: la escena va arriba y el texto en el azul de abajo */
+  .hero__fiesta--belen-azul {
+    align-items: flex-end;
+    padding: 0 1.4rem 8.2rem;
+  }
+
+  .hero__fiesta--belen-azul .hero__fiesta-img {
+    top: 4.2rem;
+    bottom: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Pantallas bajitas: lo indispensable */
+@media (max-height: 620px) {
+  .hero__fiesta {
+    padding-block: 5rem 6rem;
+  }
+
+  .hero__fiesta-titulo {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+  }
+
+  .hero__fiesta-linea {
+    margin-block: 0.6rem;
+  }
+
+  .hero__fiesta-cita p {
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .hero__fiesta-firma {
+    display: none;
+  }
+
+  .hero__fiesta-boton {
+    margin-top: 0.8rem;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .hero__fiesta {
+    padding-top: 5.7rem;
+  }
+
+  .hero__fiesta-cita cite {
+    display: none;
+  }
+}
+
+/* Medallón con el icono del día, junto al renglón de entrada */
+.hero__fiesta-sello {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #f5dea0;
+  background: radial-gradient(circle at 50% 35%, rgba(245,222,160,0.22), rgba(245,222,160,0.03) 70%);
+  box-shadow: inset 0 0 0 1px rgba(245,222,160,0.75), inset 0 0 0 4px rgba(3,18,54,0.9), inset 0 0 0 5px rgba(245,222,160,0.3);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hero__fiesta-entrada {
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .hero__fiesta-sello {
+    display: none;
+  }
+}

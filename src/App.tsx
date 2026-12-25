@@ -18,6 +18,7 @@ import { REQUISITOS } from './data/requisitos';
 import { useRevealOnScroll } from './hooks/useRevealOnScroll';
 import Seo from './components/Seo';
 import { Nieve } from './components/AdornosNavidad';
+import SaludoNavidad from './components/SaludoNavidad';
 import { CoronaFlotante } from './components/CoronaAdviento';
 import PuertaNavidad from './components/PuertaNavidad';
 import { esperaNacimiento, temporadaActual } from './lib/temporada';
@@ -135,9 +136,9 @@ function AdornosTemporada() {
   }, [tipo]);
   // 23 y 24 de diciembre ya no se muestra la corona de Adviento.
   const espera = temporada && fecha ? esperaNacimiento(fecha) : null;
-  if (espera) return temporada?.tipo === 'navidad' ? <Nieve /> : null;
+  if (espera) return temporada?.tipo === 'navidad' ? <><Nieve /><SaludoNavidad /></> : null;
   if (temporada?.tipo === 'adviento') return <CoronaFlotante velas={temporada.velas} dias={dias} />;
-  if (temporada?.tipo === 'navidad') return <Nieve />;
+  if (temporada?.tipo === 'navidad') return <><Nieve /><SaludoNavidad /></>;
   return null;
 }
 

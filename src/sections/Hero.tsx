@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Sparkles, Star } from 'lucide-react';
 import { tarjetasAbiertas } from '../lib/temporada';
+import { fiestaDeNavidad } from '../data/fiestasNavidad';
+import IconoFiesta from '../components/IconoFiesta';
 import './Hero.css';
 
 // Cuánto dura cada lámina (ms) antes de pasar sola a la siguiente. Con el
@@ -15,8 +17,21 @@ export default function Hero() {
   // La lámina de las tarjetas solo existe mientras están abiertas (23 de
   // diciembre a 6 de enero); el resto del año el hero es el de siempre.
   const [conTarjetas] = useState(() => tarjetasAbiertas());
-  const total = conTarjetas ? 2 : 1;
+  // Felicitación del tiempo de Navidad: cambia sola con la fecha (Nochebuena,
+  // Navidad, Año Nuevo, Reyes…) y en los días grandes va primero.
+  const [fiesta] = useState(() => fiestaDeNavidad());
+  const laminas: { id: 'parroquia' | 'fiesta' | 'tarjetas'; nombre: string }[] = [
+    { id: 'parroquia', nombre: 'Parroquia San Juan Bautista' },
+  ];
+  if (fiesta) {
+    const lam = { id: 'fiesta' as const, nombre: fiesta.titulo };
+    if (fiesta.principal) laminas.unshift(lam); else laminas.push(lam);
+  }
+  if (conTarjetas) laminas.push({ id: 'tarjetas', nombre: 'Tarjeta navideña de tu familia' });
+  const total = laminas.length;
+  const carrusel = total > 1;
   const [lamina, setLamina] = useState(0);
+  const activa = laminas[lamina].id;
   const [detenido, setDetenido] = useState(false);
   const toque = useRef<number | null>(null);
 
@@ -44,8 +59,8 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className={`hero${conTarjetas ? ' hero--carrusel' : ''}`}
-      aria-roledescription={conTarjetas ? 'carrusel' : undefined}
+      className={`hero${carrusel ? ' hero--carrusel' : ''}`}
+      aria-roledescription={carrusel ? 'carrusel' : undefined}
       onMouseEnter={() => setDetenido(true)}
       onMouseLeave={() => setDetenido(false)}
       onTouchStart={alTocar}
@@ -66,7 +81,7 @@ export default function Hero() {
       {/* Overlay decorativo */}
       <div className="hero__overlay" />
 
-      <div className={`hero__content hero__lamina${lamina === 0 ? ' hero__lamina--activa' : ''}`} inert={lamina !== 0}>
+      <div className={`hero__content hero__lamina${activa === 'parroquia' ? ' hero__lamina--activa' : ''}`} inert={activa !== 'parroquia'}>
         <p className="hero__eyebrow">Parroquia de</p>
         <h1 className="hero__title">San Juan Bautista</h1>
         <div className="hero__gold-line" />
@@ -78,9 +93,46 @@ export default function Hero() {
         </blockquote>
       </div>
 
+      {/* Lámina de felicitación: el Nacimiento y el saludo del día */}
+      {fiesta && (
+        <div
+          className={`hero__fiesta hero__fiesta--${fiesta.imagen} hero__lamina${activa === 'fiesta' ? ' hero__lamina--activa' : ''}`}
+          inert={activa !== 'fiesta'}
+        >
+          <img
+            className="hero__fiesta-img"
+            src={`/navidad/${fiesta.imagen}.webp`}
+            alt=""
+            width={1080}
+            height={1350}
+            fetchPriority={fiesta.principal ? 'high' : 'low'}
+            decoding="async"
+          />
+          <div className="hero__fiesta-texto">
+            <p className="hero__fiesta-entrada">
+              <span className="hero__fiesta-sello"><IconoFiesta icono={fiesta.icono} size={30} /></span>
+              {fiesta.entrada}
+            </p>
+            <h2 className="hero__fiesta-titulo">{fiesta.titulo}</h2>
+            <div className="hero__fiesta-linea" />
+            <blockquote className="hero__fiesta-cita">
+              <p>«{fiesta.cita}»</p>
+              <cite>{fiesta.referencia}</cite>
+            </blockquote>
+            {fiesta.horarios ? (
+              <button type="button" className="hero__promo-boton hero__fiesta-boton" onClick={scrollDown}>
+                Ver las misas de hoy <ArrowRight size={17} />
+              </button>
+            ) : (
+              <p className="hero__fiesta-firma">Con cariño, tu Parroquia San Juan Bautista</p>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Lámina de Navidad: invita a crear la tarjeta de la familia */}
       {conTarjetas && (
-        <div className={`hero__promo hero__lamina${lamina === 1 ? ' hero__lamina--activa' : ''}`} inert={lamina !== 1}>
+        <div className={`hero__promo hero__lamina${activa === 'tarjetas' ? ' hero__lamina--activa' : ''}`} inert={activa !== 'tarjetas'}>
           <div className="hero__promo-cuerpo">
             <div className="hero__promo-tarjetas" aria-hidden="true">
               {MUESTRAS.map(m => (
@@ -101,7 +153,7 @@ export default function Hero() {
         </div>
       )}
 
-      {conTarjetas && (
+      {carrusel && (
         <>
           <button type="button" className="hero__flecha hero__flecha--anterior" onClick={() => ir(lamina - 1)} aria-label="Lámina anterior">
             <ChevronLeft size={26} />
@@ -110,9 +162,9 @@ export default function Hero() {
             <ChevronRight size={26} />
           </button>
           <div className="hero__puntos">
-            {['Parroquia San Juan Bautista', 'Tarjeta navideña de tu familia'].map((nombre, i) => (
+            {laminas.map(({ id, nombre }, i) => (
               <button
-                key={nombre}
+                key={id}
                 type="button"
                 className={`hero__punto${lamina === i ? ' hero__punto--activo' : ''}`}
                 onClick={() => ir(i)}
